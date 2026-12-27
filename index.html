@@ -1,0 +1,784 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>カミ相撲｜五部屋対抗戦</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142a31;color:#182f34;font:600 14px/1.55 system-ui,sans-serif}main{margin:auto;max-width:540px;min-height:100dvh;padding: max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));background:repeating-linear-gradient(116deg,#73531505 0 1px,transparent 1px 5px),#f6efdc;box-shadow:0 0 60px #0003}
+h1,h2,h3,p{margin:0}h1,h2,h3,strong{font-family:'Yu Mincho',serif}h1{font-size:clamp(48px,14vw,76px);letter-spacing:-.05em;line-height:1.2}h2{font-size:26px}h3{font-size:21px}small{font-size:11px;letter-spacing:.07em;color:#605843}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:1px solid #b9ac90;background:#fffcf3;padding:11px;border-radius:9px;min-height:44px}button:active{transform:translateY(1px);filter:brightness(.91)}button:disabled{opacity:.45;cursor:default}.red,.blue{color:white;background:#b73523;border-color:transparent}.blue{background:#194551}.full{display:block;width:100%;margin-top:9px;font-size:16px}.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:7px}.row>*{flex:1}.bar{margin-bottom:10px}.seal{color:#af3723;border:2px solid;border-radius:5px;padding:2px 7px;transform:rotate(-4deg);display:inline-block;font:900 14px serif}
+#home{text-align:center;margin:auto}#home p{margin:8px auto 16px}.home{display:flex;flex-direction:column;justify-content:center;min-height:94dvh}canvas{display:block;width:100%;margin:auto;max-width:460px}#hero{max-width:min(100%,52dvh)}
+.card{border:1px solid #cebea2;border-top:4px solid var(--ink,#193e49);background:#fffaf0;padding:12px;margin:10px 0;border-radius:10px}.house{display:flex;align-items:center;width:100%;text-align:left;gap:13px;margin:9px 0;padding:13px}.crest{display:grid;place-items:center;border-radius:50%;width:50px;height:50px;background:var(--ink);color:white;font:900 24px serif;outline:1px solid var(--ink);outline-offset:2px}.house span{flex:1}.house b{display:block;font-size:18px}.stats{font-size:12px;display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.stats span{background:#eae2cd;padding:3px 7px;border-radius:5px}.detail{font-size:13px;margin:6px 0}.detail b{color:#993721}.chosen{background:#e2eddf}.sticky{position:sticky;top:0;background:#f6efdc;z-index:2;padding:6px 0;box-shadow:0 6px 8px #49381911}.slot{font-size:12px;padding:5px 1px}.slot b{display:block;font-size:14px}.sub{font-size:12px;text-align:center;margin:6px 0}.battle{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:95dvh;user-select:none;touch-action:none;-webkit-user-select:none}.battle canvas{touch-action:none;width:min(100%,54dvh)}.battle .bar{margin:0}.life{height:6px;border-radius:6px;background:#d8cdb4;overflow:hidden;margin-top:3px}.life i{display:block;background:#297c77;height:100%;transition:width .1s}.life.danger i{background:#cd5932}.fighter{display:grid;grid-template-columns:29% 1fr 1fr;gap:8px;align-items:center;font-size:11px}.fighter strong{font-size:16px;white-space:nowrap}.fighter b{display:block}.battle p{text-align:center;font-size:13px}#event{background:#1b3d44;color:#fff4d7;padding:7px;border-radius:7px;min-height:34px}#special{margin-top:1px;background:linear-gradient(90deg,#ab3322 var(--pct),#563b37 var(--pct));color:white;opacity:1;font-size:14px}.result{text-align:center;padding:20px 0}.result strong{font-size:45px}dialog{width:min(88%,415px);border:none;border-radius:14px;background:#fff7e6;color:#193b41}dialog::backdrop{background:#071d24a3}
+body{background:repeating-radial-gradient(circle at 50% 120%,#ffffff06 0 1px,transparent 2px 14px),#122e35}
+main{background-color:#faf1dc}
+button,.card{border-radius:5px}button{font-weight:750;box-shadow:0 2px #56361724}
+button:hover:enabled{filter:brightness(.95)}
+#home{width:100%;max-width:445px}#home .bar{border-block:1px solid #af9467;padding:9px 0}
+h1{font-size:clamp(49px,8.4dvh,80px);letter-spacing:.035em;transform:rotate(-3deg);text-shadow:2px 3px #e2bb74}
+#hero{width:min(100%,42dvh);margin-top:-7px}
+#home p{margin:0 0 12px}#home .full{padding:13px}
+.battle{gap:6px}.stage{position:relative;width:min(100%,max(240px,calc(100dvh - 330px)),460px);margin:auto;flex:none}
+.stage canvas{width:100%;margin:-9% auto -4%}
+#cut{position:absolute;top:-6%;width:100%;background:#142f36f5;border-block:3px double #fcd98e;transform:skewY(-4deg);color:white;text-align:center;padding:7px 0;pointer-events:none;font-size:13px}
+#cut strong{display:block;color:#ffda87;font-size:clamp(24px,7vw,34px)}
+#me,#foe{padding:5px 10px;background:#fffaf0;border-left:4px solid #ae3423}#foe{border-color:#215a89}
+.fighter{font-size:12px;grid-template-columns:31% 1fr 1fr}.life{height:9px}
+#event{font-size:14px}#hint{font-size:12px}
+details{margin-top:6px}summary{cursor:pointer;color:#774635}
+@media(max-height:690px){.battle{gap:3px}.stage{width:min(100%,max(205px,100dvh - 305px))}.battle button{padding:5px;min-height:36px}}
+:root{--paper:#f6e7c6;--navy:#172734;--gold:#c49955;--red:#aa301f;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+body{color:var(--navy);background-color:#101d28;background-image:radial-gradient(ellipse at 50% 100%,transparent 26%,#ad996620 27% 29%,transparent 30% 46%,#ad996620 47% 49%,transparent 50% 64%,#ad996620 65% 67%,transparent 68%);background-size:48px 24px}
+main,dialog,.sticky{background:repeating-linear-gradient(123deg,#8b50210a 0 1px,transparent 1px 4px),radial-gradient(ellipse at top,#fff7df,transparent 85%),var(--paper)}
+main{max-width:550px;box-shadow:0 0 0 4px #152531,0 0 0 6px var(--gold),0 8px 40px #0008;overflow-x:clip}
+button,.card,dialog,#event,.seal{border-radius:1px}
+button{font:900 15px/1.45 var(--serif);background:#fff5da;border:1px solid #a47b43;box-shadow:inset 0 0 0 3px #fffae580,0 2px #80502030}
+.red,.blue,.full:enabled,#special{border:1px solid #977036;box-shadow:inset 0 0 0 3px #ffffff15,inset 0 0 0 4px #cfaa6e,0 3px #442a1950}
+.red{background:var(--red)}.blue,#event{background:var(--navy)}
+.full{font-size:17px;letter-spacing:.04em}
+h1,h2,h3,strong,.bar,.result{font-family:var(--serif);font-weight:900}
+.bar{letter-spacing:.06em}.bar button{font-size:14px;padding:8px 12px}
+.home{min-height:calc(100dvh - 30px)}#home{max-width:none}
+.ribbon{display:flex;align-items:center;gap:10px;justify-content:center;font:900 14px var(--serif);letter-spacing:.22em;color:#913422;margin:9px 0}
+.ribbon:before,.ribbon:after{content:'';height:4px;flex:1;border-block:1px solid #af8244}
+h1{font-size:clamp(48px,min(18vw,10dvh),88px);letter-spacing:-.06em;transform:rotate(-3deg);line-height:1.3;text-shadow:2px 3px #dcb771}
+h1 i{display:inline-block;font:900 .18em var(--serif);writing-mode:vertical-rl;border:2px solid;padding:3px;color:var(--red);vertical-align:middle;margin-left:8px;transform:rotate(7deg)}
+.cover,.print{display:block;width:100%;object-fit:cover}
+.cover{height:min(38dvh,75vw,360px);border:5px double var(--navy);margin:10px auto 14px}
+#home p{font:900 clamp(13px,3.5vw,16px)/1.65 var(--serif)}
+#home .full{padding:12px 6px}
+.roll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:10px -16px;padding:6px max(24px,8%) 12px;scroll-padding-inline:8%}
+.roll::-webkit-scrollbar{display:none}
+.panel{flex:0 0 100%;min-width:0;position:relative;scroll-snap-align:center;background:#fff4d7;border:4px solid var(--ink);box-shadow:0 4px 8px #54320a33;transition:opacity .2s;opacity:.6}
+.panel.current{opacity:1}
+.panel img{height:clamp(165px,33dvh,325px);object-position:center;pointer-events:none}
+.panel h2{background:var(--ink);color:#fff4d2;font-size:clamp(22px,4dvh,34px);letter-spacing:.12em;display:flex;justify-content:center;align-items:center;gap:14px;padding:6px}
+.mon{display:inline-grid;place-items:center;border:3px double currentColor;border-radius:50%;width:1.65em;height:1.65em;line-height:1;letter-spacing:0;font:900 22px var(--serif);color:#ffe7ab}
+.panel p{text-align:center;padding:10px 4px;font-size:13px}
+.panel p b{font:900 19px var(--serif);display:block;color:var(--ink);margin-bottom:5px}
+.tabs{display:flex;align-items:center;justify-content:space-between;gap:3px}
+.tabs button{flex:1;padding:0;box-shadow:none;border:0;background:none;color:var(--ink,#172734);font-size:18px}
+.tabs .active{background:var(--ink);color:white;border-radius:50%;flex:none;width:44px}
+.tabs button:disabled{opacity:.2}
+.banner{height:clamp(92px,17dvh,165px);position:relative;display:flex;align-items:end;border-block:3px double #ab7b36;margin:8px 0;background-size:cover;background-position:50% 40%}
+.banner h2{color:#fff4da;padding:6px 14px;text-shadow:1px 2px #000}
+.card{background:#fff6dfc7;border:1px solid #b59660;border-left:5px solid var(--ink,#182b37);padding:10px 13px}
+.chosen{background:#f2d59b}.stats span{border-radius:0;background:#e9d9b6}
+.sticky{border-bottom:3px double #a88a52}
+.result{padding:13px 0}.result strong{font-size:38px}
+.vs{display:flex;gap:5px;position:relative}.vs img{width:calc(50% - 2px);height:min(17dvh,155px);object-fit:cover}
+.vs:after{content:'対';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);background:#a42c20;color:#fff5d9;font:900 24px var(--serif);border:3px double #edd39c;padding:3px 9px}
+dialog{border:5px double #735027}dialog p{margin:12px 0}dialog::backdrop{background:#101920cf}
+#me,#foe{border-block:1px solid #aa874e;background:#fff6da;position:relative;overflow:hidden;padding-right:20%}
+#me:after,#foe:after{content:'';position:absolute;inset:0 0 0 79%;background:var(--portrait) center 36%/cover;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
+.fighter{font-size:11px;grid-template-columns:32% 1fr 1fr;gap:4px}.life{border-radius:0}
+#cut{background:linear-gradient(90deg,#121923a8,#142534 38%,#142534ee),var(--portrait) left 40%/45% auto no-repeat;padding-left:15%;text-shadow:1px 2px #000}
+#cut strong{letter-spacing:.06em}
+#event{font-family:var(--serif);border-block:2px solid #b28c52}
+@media(max-height:720px){.panel img{height:26dvh}.panel p{padding:5px}.roll{margin-block:2px}.cover{height:32dvh}.ribbon{margin:4px 0}#home .full{padding:9px}}
+.lineup{display:flex;gap:3px;margin-top:8px}
+.lineup button{flex:1;padding:0;font-size:clamp(11px,3.1vw,14px)}
+.lineup button.here{background:#192938;color:#fff6d6}
+.roster{margin-top:0;align-items:stretch}
+.roster .card{flex:0 0 100%;scroll-snap-align:center;margin:0;padding:10px}
+.roster canvas{width:82px;margin:0;flex-shrink:0}
+.roster .bar{margin:0;gap:3px}.roster button{font-size:14px;padding:6px}
+.roster h3{font-size:19px}.roster p{font-size:13px}
+.roster .detail{border-top:1px solid #b9965c66;padding-top:3px}
+@media(max-width:360px){.roster canvas{width:57px}.roster h3{font-size:16px}.roster button{font-size:12px}}
+
+.panel p{text-align:left;padding:10px 14px;font-size:14px;line-height:1.55;min-height:126px}
+.panel p span{color:var(--ink);font-weight:900;border-bottom:1px solid}
+.panel img{height:clamp(148px,28dvh,300px)}
+.panel p b{font-size:18px}
+.play{background:#f0dfb8;padding:9px;margin:6px 0 10px;border-left:3px solid var(--ink)}
+.roster{align-items:start}.roster .detail{font-size:14px}
+.roster summary,.card summary{font-size:13px;padding:7px 0}
+.sticky button{font-size:13px;padding:7px 3px}
+.sticky .slot{font-size:11px}
+.result h2{font-size:23px;margin:5px}
+#special.lit{outline:3px solid #f4c242;box-shadow:0 0 14px #ce7827}
+#event{font-family:system-ui,sans-serif;font-size:13px}
+.fighter{grid-template-columns:36% 1fr 1fr}
+@media(max-width:360px){.row button{font-size:12px}.roster button{font-size:11px}.fighter{font-size:10px}}
+.battle .bar b{font-size:clamp(11px,3.5vw,15px);letter-spacing:0;text-align:center}.battle .bar button{font-size:13px;white-space:nowrap;padding:7px}
+@media(max-height:740px){.panel p{min-height:0}.panel img{height:24dvh}.banner{height:85px}.battle{touch-action:pan-y}}
+:root{--ink:#1e2932}
+body{background-color:#1e303b}
+main{position:relative;isolation:isolate;background-color:#f2dfb7}
+button,.card,.banner,.sticky,.panel,.tech,.guideHead,dialog,#event,#me,#foe{background-image:linear-gradient(135deg,#ffffff1c 0 16px,transparent 16px),linear-gradient(315deg,#45220c10 0 15px,transparent 15px)}
+button{box-shadow:inset 0 -4px #67301916,0 3px #4d2b1730;transition:transform .12s}
+button:active{transform:translateY(2px)}
+.full,.blue,.red{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.home{margin:-12px -16px;display:block;min-height:100dvh;overflow:hidden}
+.poster{height:max(330px,calc(100dvh - 247px));position:relative;background:#8f2519;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;object-position:50% 49%}
+.mast{position:absolute;inset:0 0 auto;padding:clamp(19px,4dvh,46px) 0 10%;background:linear-gradient(#121821cf,transparent);color:#fff2cb}
+.mast em{display:inline-block;background:#902618;padding:5px 18px;letter-spacing:.2em;font:900 13px var(--serif);border-block:1px solid #eed093}
+h1{color:#fff0c8;font:1000 clamp(52px,min(20vw,10dvh),96px)/1.22 var(--serif);letter-spacing:-.045em;-webkit-text-stroke:1px #311e17;text-shadow:2px 3px #9a321a,4px 6px #2c1c16,0 4px 14px #180a04}
+.counter{background:linear-gradient(150deg,#fff5d9 15%,transparent 15%),#f7e8c6;padding:24px 6% 15px;position:relative;margin-top:-24px;clip-path:polygon(0 6%,30% 1%,52% 4%,77% 0,100% 5%,100% 100%,0 100%)}
+#home .counter p{font-size:14px;line-height:1.45}
+#home .full{padding:10px}
+.prologue,.entry{position:fixed;inset:0;margin:auto;max-width:550px;z-index:10;display:grid;place-items:center;overflow:hidden;background:#14222c}
+.prologue canvas{max-width:none;width:100%;background:#502414}
+.prologue button,.entry button{position:absolute;bottom:5%;right:6%;font-size:13px}
+.land .mast{animation:stamp .45s ease-out}.land .counter{animation:rise .36s ease-out}
+@keyframes stamp{from{transform:scale(1.7);opacity:0}75%{transform:scale(.96)}}
+@keyframes rise{from{transform:translateY(30px);opacity:.1}}
+.panel p b{font-size:16px;line-height:1.55;border-bottom:1px solid #b39b66;padding-bottom:6px}
+.panel p{min-height:175px;font-size:14px;padding:10px 12px}
+.panel img{height:clamp(155px,27dvh,310px)}
+.roster .card{background-color:#fff3d8;box-shadow:2px 4px #895a2d40;padding:12px;border-top:4px double var(--ink)}
+.roster canvas{background:radial-gradient(circle,#efd29b 59%,transparent 60%);width:76px}
+.bio{font:800 15px/1.7 var(--serif);margin:8px 0 14px;padding-bottom:10px;border-bottom:3px double #bd9054}
+.meters{display:grid;gap:5px;margin-bottom:14px}
+.meters>div{display:grid;grid-template-columns:54px 1fr 42px;align-items:center;gap:8px;font-size:13px}
+.meters span{display:flex;gap:4px}
+.meters i{height:13px;flex:1;background:#dfd1af;transform:skew(-12deg)}
+.meters .ink{background:linear-gradient(150deg,#ffffff26 45%,transparent 46%),var(--ink,#992912)}
+.tech{margin:6px 0;padding:8px;background-color:#f2e0bb;font-size:13px}
+.tech b,.guideHead h2,.explain b{color:#95311f}
+.tech small{letter-spacing:0;font-size:11px}.tech p{margin-top:3px;font-size:14px}
+.explain{padding:8px 3px}.explain p{margin:6px 0}.explain h3,.roster h4{font:900 16px var(--serif);margin:5px 0}
+.sticky{padding:4px 0}.sticky .sub{font-size:12px;margin:6px 0}.sticky button{padding:6px 2px}
+dialog{width:min(95vw,485px);max-height:89dvh;padding:0 16px 16px}
+.guideHead{position:sticky;top:0;padding:12px 0;background-color:#f8ebca;z-index:2;border-bottom:3px double #b99862}
+.guideHead button{padding:6px 1px;font-size:14px}.guideHead .bar button{padding:5px 10px}
+dialog section{padding-top:14px;border-bottom:1px solid #b39259}dialog section h3{font-size:17px}dialog section p{font-size:14px;line-height:1.75;margin:5px 0 12px}
+.keys{display:flex;gap:3px;margin-bottom:12px}.keys span{flex:1;text-align:center;padding:7px 0;color:white;background:#ad3422}
+.entry{background:#142534;animation:leave 2.3s both;pointer-events:auto}
+.entry img{width:100%;height:100%;position:absolute;object-fit:cover;animation:travel 2.3s both}
+.entry>div{position:relative;text-align:center;background:#14232dec;border-block:4px double #edc578;color:#ffdf99;width:100%;padding:14px;animation:announce 2.3s both}
+.entry small{color:#fff6da;letter-spacing:.2em}.entry strong{display:block;font-size:46px}.entry b{color:white}
+@keyframes travel{0%{transform:scale(1)}55%{transform:scale(1.17)}100%{transform:scale(2.55)}}
+@keyframes announce{0%,14%,84%,100%{opacity:0;transform:scale(1.3)}24%,69%{opacity:1;transform:rotate(-4deg)}}
+@keyframes leave{0%,72%{opacity:1}100%{opacity:0}}
+.approach{animation:near 2.3s both}@keyframes near{0%,65%{transform:scale(.4)}100%{transform:scale(1)}}
+.stage{isolation:isolate}.battle{overflow:hidden}.battle .bar,.battle #me,.battle #foe,#event{z-index:1}
+#cut.bigMove{top:8%;padding:14px 12px 14px 27%;background:linear-gradient(95deg,#19162326,#14232ee8 32%,#14232e 70%),var(--portrait) 23% 40%/cover;border-block:4px double #ffd183;box-shadow:0 5px var(--tone);font-size:14px}
+#cut.bigMove strong{font-size:clamp(24px,7vw,38px)}#cut.bigMove em{display:block;width:fit-content;background:var(--tone);border:1px solid #f4d399;margin:6px auto 0;padding:2px 9px;font-style:normal;color:#ffebbc}
+#cut.bigMove b{font-weight:600;font-size:13px}
+@media(max-height:740px){.panel p{min-height:0}.panel img{height:24dvh}.entry strong{font-size:32px}.sticky .sub{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.battle{position:relative;isolation:isolate}
+.battle:before{content:'';position:absolute;inset:110px 0 172px;background:linear-gradient(#26180822,#24140555),var(--audience) center bottom/cover;z-index:-1;border-block:4px double #be9347}
+.stage{filter:drop-shadow(0 5px 4px #38180560)}
+#arena{margin-top:-9%;margin-bottom:-4%}
+#me,#foe{background-color:#fff2d6}
+#cut{z-index:3}
+.battle:has(.approach) #cut{display:none}
+@media(max-width:360px){.tech small{display:block}.roster h3{font-size:15px}.roster canvas{width:58px}.panel p{font-size:13px}.roster button{padding:4px}.fighter strong{font-size:13px}}
+.roster{align-items:stretch;padding-bottom:10px}.roster .card{display:flex;flex-direction:column}.roster .tech{margin:4px 0 0}.roster .bio{flex:1;margin:4px 0 9px;font-size:14px;line-height:1.55}.roster .meters{margin-bottom:6px}
+.common{margin:0 4px 26px;font-size:14px;line-height:1.7}.common h3,.common h4{font:900 19px var(--serif);border-block:3px double #ac8852;padding:8px 0;margin:12px 0}.common p{margin:4px 0 14px}.common dl{display:grid;grid-template-columns:5em 1fr;gap:12px 6px}.common dt,.common b{color:#962f1e;font-weight:900}.common dd{margin:0}.panel p{min-height:144px}
+.clash,.clash>img,.rig,.world canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.world{position:absolute;transform-origin:0 0}
+.rig{filter:drop-shadow(0 4px 5px #351d153d)}
+.mast{z-index:2}
+</style><main id="app"></main><dialog id="modal"></dialog>
+<script>
+const art=["assets/hinode.webp", "assets/izumo.webp", "assets/unabara.webp", "assets/forest.webp", "assets/takarabune.webp", "assets/title.webp"];
+
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal');
+const houses=[['日ノ出','日','王道の押し相撲。初めての人に。','#b84229'],['出雲','雷','立ち合いの勢いで一気に攻める。','#693842'],['海原','波','横に回って押す、引く、かわす。','#126796'],['獣ノ森','獣','動物ゆずりの体格と跳躍力。','#31715a'],['宝船','福','土俵の揺れや体の大きさを操る。','#784779']];
+const data=`日ノ丸|445|太陽の神社の隣で育った、朝稽古の鬼。|朝日・押す力＋10%|朝一番・先鋒なら押す力＋15%|日輪・５秒間、押す力＋40%
+岩戸山|554|岩戸の神に奉納する大扉を一人で運ぶ。|石垣・重さ＋12%|門番・休むと重さ＋35%|岩戸封じ・４秒間、重さ２倍。自分も進みにくい
+舞風|324|祭りの舞を見て相撲を覚えた。|神楽・横移動＋25%|足拍子・左右交互に叩くと強く進む|舞い抜け・中央側へ素早く横跳び
+知恵ノ海|334|知恵の神のお守りに対戦記録をびっしり書く。|見切り・敵の押す力−10%|策士・中堅なら揺れを25%軽減|読み勝ち・相手の押す力を５秒間半減
+祭丸|433|神輿を担ぐために毎日坂道で鍛えた。|祭囃子・体力回復＋30%|一番太鼓・最初の５秒は押す力＋25%|大祭・体力を60回復し傾きを半減
+雷ノ富士|532|雷に打たれて足が速くなった。止まる稽古は苦手。|全員突撃・押す力＋20%、滑りやすくなる|猪突猛進・連打で加速するが傾きやすい|電光石火・正面に急突進。外すと危険
+武蔵岩|555|山の神に捧げる大岩を毎朝担いでいる。|大岩・重さ＋20%、押す力−５%|岩担ぎ・体力半分以上なら重さ＋20%|岩落とし・近くの相手を強く揺らす
+大国山|454|国造りの神社で土俵を折る職人だった。|国造り・土俵を８%狭める|地固め・中央で転びにくい|山折り・中央から両者を外へ弾く
+鯛乃里|344|釣りのお告げを信じ、動かず待つのが得意。|待ちの型・両者が止まりやすくなる|浮き待ち・休むと傾きが早く戻る|一本釣り・相手を引き寄せ傾かせる
+飛舟|422|船の神に預けた紙舟が一晩で海を渡った。|追い風・前進＋12%|帆走・体が軽くよく滑る|舟渡り・相手の脇へ斜めに走る
+大潮|444|海神を祭る浜で波にもまれて育つ。|満潮・土俵を８%広げる|波乗り・３秒ごとに押す力が交互に強弱|大波・自分の前方に波を送る
+鰐ノ島|323|海の姫から授かった蛇腹を腹に隠す。|海の鎧・傾きにくさ＋12%|潜伏・小柄で横移動が得意|大変身・６秒間、体が1.5倍。重くなるが傾きやすい
+潮見|335|潮の神の道しるべを読む老船頭。|潮目・敵の横移動−30%|波読み・出雲相手に重さ＋30%|干潮・５秒間、相手の滑りを抑える
+海幸丸|443|針をなくした弟とは今も口をきかない。|大漁・相手の体力回復−20%|網引き・接近時に押す力＋20%|投網・敵を引き寄せ、３秒間足を鈍らせる
+山幸丸|433|海神にもらった潮の玉を懐に入れる弟。|狩人・立ち合い６秒間、押す力＋25%|追い込み・敵が俵際なら押す力＋30%|潮返し・自分の勢いを止め、相手を押し返す
+熊乃岳|555|山の熊神が眠る洞窟で冬を越した。|冬支度・疲れを20%軽減|熊抱き・密着すると重さ＋35%|熊手・近くの相手を横へ振る
+狐ノ宮|322|狐の社で拾われた。驚くと紙の尾が出る。|化かし合い・敵の必殺技に５秒追加|身代わり・一度だけ転倒を回避。場外は防げない|分身・５秒間、左右の分身も押す。本人の力は半減
+八咫烏丸|413|道案内の烏に連れられ部屋の門を叩いた。|道しるべ・横移動＋35%|羽ばたき・先鋒のとき疲れが少ない|飛び越し・一瞬浮き、中央へ跳ぶ
+白蛇山|334|白蛇の祠で古い折り目を脱ぎ捨てた。|脱皮・傾きの回復＋25%|蛇行・端を叩くと横移動が大きい|巻き付き・近距離で相手の足を折り、５秒間転びやすくする
+大狸|354|狸神の腹太鼓に誘われた食いしん坊。|満腹・重さ＋15%、前進−10%|ぽんぽこ腹・衝突時の押し戻しに強い|腹太鼓・両者を揺らす。自分にも反動
+福ノ海|434|恵比寿様の釣り竿で初めて釣ったのは草履。|商売繁盛・必殺技が３秒早い|福招き・負け越し中は押す力＋25%|鯛釣り・相手を釣り上げ手前に落とす
+大黒丸|453|打ち出の小槌に触れてから体重が安定しない。|米俵・重さ＋15%|ふくよか・大将なら体が少し大きい|大当たり・７秒間、大きく重くなる。動きは鈍る
+毘沙門|544|武神の像に一礼してから必ず土俵に上がる。|武神・押す力と重さ＋６%|守護・獣ノ森相手に押す力＋25%|金剛の構え・５秒間、体が傾きにくくなる
+琵琶ノ音|323|弁天の社で調弦を学んだ絶対音感の持ち主。|共鳴・両者に伝わる揺れが倍に|拍子・一定間隔で叩くと加速|弦鳴り・４秒間、両者を繰り返し揺らす
+布袋山|355|福の神の袋に入る昼飯をずっと探している。|昼寝・休んだとき体力回復＋40%|福袋・受けた衝撃をためる|大放出・蓄えた衝撃に応じて相手を吹き飛ばす`.split('\n').map(s=>s.split('|'));
+const H=i=>Math.floor(i/5),nameOf=i=>data[i][0],color=i=>houses[H(i)][3],roles=['先鋒','中堅','大将','代表'],bonus={0:'祭丸と出場で双方の押す力＋10%',4:'日ノ丸と出場で双方の押す力＋10%',5:'武蔵岩と対戦で双方の押す力＋20%',6:'雷ノ富士と対戦で双方の押す力＋20%',13:'山幸丸と対戦で双方の押す力＋20%',14:'海幸丸と対戦で双方の押す力＋20%',19:'熊乃岳が大将なら重さ＋20%',20:'大黒丸と出場で双方の体力回復＋30%',21:'福ノ海と出場で双方の体力回復＋30%'};
+let side,ai,picks,other,score,round,log,mode,cv,c,R,actors=[],time,raf,last,notice,expiry,cpuAt,waves=[],easy=true,sound=false,ac;
+const list=h=>Array.from({length:5},(_,i)=>5*h+i),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function page(html){cancelAnimationFrame(raf);app.innerHTML=html;window.scrollTo(0,0)}
+function board(id){cv=$(id);c=cv.getContext('2d');c.scale(2,2)}
+let selected=0;
+const palette=['#992b1b','#512d61','#15486c','#204f3b','#784017'], tactics=['正面から、押し切る。','立ち合いで、決める。','波に乗り、横を取る。','跳んで、揺さぶる。','福を呼び、逆転する。'];
+const hall='assets/hall.webp';
+let opened=false,fx=null,cinema=false;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function home(){
+ practice=false;waves=[];fall=-1;mode='home';fx=null;cinema=false;
+ page(`<div class="home"><div id="home"><div class="poster"><img src="${art[5]}" alt="赤と藍の紙力士が立ち合いで激突"><div class="mast"><em>五部屋対抗　紙相撲興行</em><h1>カミ相撲</h1></div></div>
+ <div class="counter"><p>箱を叩けば、紙の力士が跳ねる。<br>相手を倒すか、円の外に押し出そう。</p>
+ <button class="full red" onclick="selectHouse()">三番勝負　部屋を選ぶ　›</button>
+ <button class="full blue" onclick="training()">初めての方へ　ひとりで稽古</button>
+ <div class="row" style="margin-top:10px"><button onclick="rules()">遊び方</button><button onclick="toggleSound(this)">音　${sound?'入':'切'}</button></div></div></div></div>`);
+ if(!opened&&!reduced){opened=true;opening()}
+}
+const plate='assets/plate.webp';
+function opening(){
+ const poster=document.querySelector('.poster'),still=poster.firstElementChild;
+ const scene=document.createElement('div');scene.className='clash';
+ const bg=new Image();bg.src=plate;scene.append(bg);still.after(scene);
+ const world=document.createElement('div');world.className='world';scene.append(world);
+ function size(){
+ const {width:w,height:h}=poster.getBoundingClientRect(),z=Math.max(w/768,h/512);
+ world.style.cssText='width:768px;height:512px;left:'+((w-768*z)/2)+'px;top:'+((h-512*z)*.49)+'px;transform:scale('+z+')'
+ }
+ size();const observer=new ResizeObserver(size);observer.observe(poster);
+ function done(){observer.disconnect();scene.remove();poster.classList.remove('running')}
+ poster.classList.add('running');
+ const parts=[];
+ function layer(parent,path,paint){
+ const el=document.createElement('canvas');el.width=1536;el.height=1024;parent.append(el);
+ const ctx=el.getContext('2d');ctx.scale(2,2);
+ if(paint)paint(ctx);
+ if(path){ctx.clip(new Path2D(path));ctx.drawImage(still,0,0,768,512)}
+ return el
+ }
+ function makeSide(left){
+ const d=left?1:-1,rig=document.createElement('div');rig.className='rig';world.append(rig);
+ const base=left?'M0 512V290L15 266 51 271 102 203 212 177 265 224 305 318 274 403 239 427 228 451 279 473 304 512Z':'M768 512V291L755 267 720 272 661 204 554 177 482 270 455 369 442 415 455 438 428 444 427 463 383 486 363 512Z';
+ layer(rig,null,g=>{if(!left){g.translate(768,0);g.scale(-1,1)}g.fillStyle="#d48b53";g.fill(new Path2D("M144 314L272 345 268 405 225 458 141 422Z"));g.fillStyle="#f6b577";g.fill(new Path2D("M150 335L268 405 225 458Z"))});
+ layer(rig,base);
+ const x=left?252:516;
+ const chest=layer(rig,null,g=>{
+ g.save();if(!left){g.translate(768,0);g.scale(-1,1)}
+ function facet(p,f){g.fillStyle=f;g.fill(new Path2D(p))}
+ facet('M151 281L237 248 305 288 323 382 289 421 242 425 197 387Z','#f1a969');
+ facet('M151 281L237 248 287 345Z','#ffd298');
+ facet('M237 248L305 288 287 345Z','#d58449');
+ facet('M151 281L287 345 202 354Z','#ffbe7d');g.restore()
+ });
+ const head=layer(rig,left?'M209 187L226 157 268 152 246 141 262 114 301 108 321 127 319 140 325 148 375 177 384 214 381 249 375 257 382 271 376 275 361 306 352 309 308 301 279 280 256 236 225 221Z':'M559 188L542 157 501 152 522 141 506 114 467 108 447 127 449 140 443 148 392 177 384 214 387 249 393 257 386 271 392 275 408 305 419 309 458 301 487 277 514 234 540 220Z');
+ head.style.transformOrigin=x+'px 270px';
+ const arm=layer(rig,left?'M103 320L136 260 239 261 279 269 289 307 352 309 392 330 373 386 323 419 274 404 244 364 197 371 155 343Z':'M670 319L627 261 525 260 487 270 474 307 420 309 391 330 377 382 321 419 380 423 452 412 514 366 570 371Z');
+ arm.style.transformOrigin=(left?182:586)+'px 302px';
+ const hand=layer(rig,left?'M391 330L419 309 492 307 535 275 558 285 565 306 570 306 574 327 570 337 574 338 570 360 565 359 557 371 542 364 517 369 513 362 376 383Z':'M392 330L352 309 276 307 236 272 214 279 203 301 193 302 187 323 190 323 193 334 188 335 193 355 205 366 222 359 244 365 296 378 377 383Z');
+ hand.style.transformOrigin=(left?318:451)+'px 373px';
+ parts.push({rig,d,arm,hand,head,chest});
+ }
+ Promise.all([still.decode(),bg.decode()]).then(()=>{
+ if(!scene.isConnected){done();return}
+ makeSide(true);makeSide(false);
+ const start=performance.now(),clamp=x=>Math.max(0,Math.min(1,x));
+ function draw(now){
+ if(!scene.isConnected||mode!=='home'){done();return}
+ const t=(now-start)/1000,arrive=clamp(t/.67),charge=clamp((t-.74)/.43),contact=clamp((t-1.17)/.32);
+ const lock=clamp((t-.92)/.39),hit=Math.sin(contact*Math.PI)*Math.exp(-contact*2);
+ for(const {rig,d,arm,hand,head} of parts){
+ const crouch=Math.sin(arrive*Math.PI),lean=1-charge,travel=70+440*(1-arrive)**2-70*charge**2;
+ rig.style.transform='translate3d('+(-d*travel)+'px,'+(10*lean-18*crouch+7*hit-8*Math.sin(charge*Math.PI))+'px,0)';
+ head.style.transform='rotate('+d*(5*lean-7*hit)+'deg)';
+ arm.style.transform='rotate('+d*(4*(1-lock)-3*hit)+'deg)';
+ hand.style.transform='perspective(760px) rotateY('+d*60*(1-lock)+'deg) rotate('+d*(9*(1-lock)-5*hit)+'deg)';
+ }
+ world.style.translate=(3*hit*Math.sin(90*t))+'px '+(-6*hit)+'px';
+ if(t>1.16){
+ const blend=clamp((t-1.16)/.18);scene.style.opacity=1-blend;
+ poster.style.transform='scale('+(1+.045*hit)+')';
+ }
+ if(t>=1.5){poster.style.transform='';done();return}
+ raf=requestAnimationFrame(draw)
+ }
+ raf=requestAnimationFrame(draw)
+ }).catch(done)
+}
+function banner(i,t){return `<div class="banner" style="background-image:linear-gradient(transparent 30%,#0a121eef),url(${art[i]})"><h2>${t}</h2></div>`}
+function highlight(i){
+ selected=i;
+ document.querySelectorAll('.panel').forEach((p,n)=>p.classList.toggle('current',i===n));
+ document.querySelectorAll('.tab').forEach((p,n)=>{p.classList.toggle('active',i===n);p.setAttribute('aria-pressed',i===n)});
+ $('prev').disabled=i===0;$('next').disabled=i===4;
+ $('enter').textContent=houses[i][0]+'部屋の５人から選ぶ　›'
+}
+function slide(i,instant=false){
+ i=Math.max(0,Math.min(4,i));let rail=$('roll');
+ rail.scrollTo({left:i*(rail.children[0].getBoundingClientRect().width+14),behavior:instant?'instant':'smooth'});if(instant||Math.abs(selected-i)>1){rail.scrollLeft=i*(rail.children[0].getBoundingClientRect().width+14);highlight(i)}
+}
+document.addEventListener('keydown',e=>{if(mode==='houses'&&!modal.open&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();slide(selected+(e.key==='ArrowRight'?1:-1))}})
+function selectHouse(){
+ mode='houses';page(navBar('一　部屋選び','home()')+`
+ <div class="ribbon">左右にめくって５部屋を比較</div>
+ <div class="roll" id="roll">${houses.map(([n,k,d],i)=>`<article class="panel" style="--ink:${palette[i]}" onclick="slide(${i})">
+ <img class="print" draggable="false" src="${art[i]}" alt="${n}部屋の錦絵">
+ <h2><span class="mon">${k}</span>${n}部屋</h2>
+ <p><b>${legends[i][0]}</b>${legends[i][1]}</p>
+</article>`).join('')}</div>
+ <div class="tabs"><button id="prev" aria-label="前の部屋" onclick="slide(selected-1)">◀</button>${houses.map(([n,k],i)=>`<button class="tab" aria-label="${n}部屋" style="--ink:${palette[i]}" onclick="slide(${i})">${k}</button>`).join('')}<button id="next" aria-label="次の部屋" onclick="slide(selected+1)">▶</button></div>
+ <p class="sub">対戦相手の強さを選択（部屋は自動で決定）</p>
+ <div class="row"><button class="${easy?'blue':''}" onclick="easy=true;selectHouse()">入門・ゆっくり叩く</button><button class="${easy?'':'blue'}" onclick="easy=false;selectHouse()">本気・速く叩く</button></div>
+ <button class="red full" id="enter" onclick="choose(selected)"></button>`);
+ const rail=$('roll');rail.onscroll=()=>{if(mode==='houses'&&rail.isConnected)highlight(Math.max(0,Math.min(4,Math.round(rail.scrollLeft/(rail.children[0].getBoundingClientRect().width+14)))))};
+ slide(selected,true)
+}
+function toggleSound(btn){sound=!sound;btn.innerText='音　'+(sound?'入':'切');knock(210)}
+function knock(f){if(!sound)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(67,n+.09);g.gain.setValueAtTime(.13,n);g.gain.exponentialRampToValueAtTime(.001,n+.105);o.connect(g).connect(ac.destination);o.start();o.stop(n+.11)}catch{}}
+const plays=[
+'最初に出すと押す力が上がる。赤い所の真ん中を一定の速さで叩こう。',
+'押し込まれたら少し休もう。重くなって相手の押しに耐えやすい。',
+'赤い所の左右を交互に叩こう。片側だけを叩くより強く進める。',
+'２人目に選ぶと傾きにくい。相手の勢いが強いときは必殺技で弱めよう。',
+'開始５秒が勝負。最初から叩いて押し込み、疲れたら必殺技で回復しよう。',
+'短く連打して一気に前へ。転びやすいので、傾きが増えたら指を離そう。',
+'体力を半分以上に保つと重くなる。近づいてから必殺技で相手を傾けよう。',
+'中央にいると転びにくい。自分が中央、相手が外側のときに必殺技を使おう。',
+'傾いたら指を離して立て直そう。中央から必殺技で相手を引き寄せよう。',
+'一度叩くと長く滑る。動きを見ながら、次の一打で向きを調整しよう。',
+'最初の３秒は押す力が強い。次の３秒は休み、また３秒押そう。',
+'小回りを生かして横へ移動。相手に近づいたら必殺技で大きくなろう。',
+'出雲部屋と戦うときは重くなる。相手が滑り込んできたら必殺技で減速させよう。',
+'相手に近づくと押す力が上がる。離れたら必殺技で引き寄せよう。',
+'相手が俵に近づくと押す力が上がる。そこで真ん中を叩いて押し切ろう。',
+'赤い所の中央を叩いて相手にくっつこう。押し負けにくくなり、必殺技で横に飛ばせる。',
+'転んでも一度だけ起き上がれる。俵の外に出ると戻れないので中央を守ろう。',
+'最初に出すと疲れにくい。俵まで押されたら必殺技で中央に戻ろう。',
+'右に動きたいなら左端、左なら右端を叩こう。近づいたら必殺技で相手の足を崩そう。',
+'正面でぶつかっても押し戻されにくい。自分の傾きが小さいときに必殺技を使おう。',
+'得点で負けていると押す力が上がる。２人目か３人目に出すと逆転を狙える。',
+'３人目に選ぶと体が大きくなる。押されそうなときは必殺技でさらに重くなろう。',
+'獣ノ森部屋との対戦で押す力が上がる。必殺技で身を固めてから押し込もう。',
+'１秒に３回くらいの速さで叩こう。必殺技は自分も揺れるので、傾きに注意。',
+'ぶつかるほど必殺技が強くなる。何度か押し合ってから、ためた力を返そう。'
+];
+const samples=[0,5,13,15,23];
+const styles=['まっすぐ押すなら','短い連打で攻めるなら','引き寄せて押すなら','近づいて横に飛ばすなら','一定のリズムで叩くなら'];
+const positions=['先鋒','中堅','大将'];
+document.documentElement.style.setProperty('--audience','url('+hall+')');
+const legends=[
+['日の光を司る神に縁のある力士が集まる。','足腰が安定し、正面からの押し合いに強い力士が多い。'],
+['国土を作り上げた神に縁のある力士が集まる。','厚く重い和紙でできた力士を中心に、力自慢が多い。'],
+['海を治める神に縁のある力士が集まる。','潮の満ち引きのように、相手を引き寄せたり押し返したりする技を持つ力士が多い。'],
+['山や森の神に仕える獣に縁のある力士が集まる。','熊のように重い力士から、烏のように身軽な力士まで、獣の持ち味を受け継ぐ。'],
+['七福神とあがめられる神々に縁のある力士が集まる。','福を招き、体の大きさや土俵の揺れを操るなど、個性豊かな力を持つ力士が多い。']
+];
+const attr=['押す力','重さ','安定'];
+function meters(s){return '<div class="meters">'+attr.map((v,j)=>`<div><b>${v}</b><span>${Array.from({length:5},(_,k)=>'<i class="'+(k<s[j]?'ink':'')+'"></i>').join('')}</span><strong>${s[j]} / 5</strong></div>`).join('')+'</div>'}
+function commonGuide(){
+ return `<section class="common"><h3>能力の見方と戦い方</h3>
+ <p>札の数字は５段階。２つの力を組み合わせて、得意な戦い方を見つけよう。</p>
+ <dl><dt>押す力</dt><dd>高いほど、ひと叩きで勢いがつき、相手を押し込みやすい。</dd>
+ <dt>重さ</dt><dd>重いほど、ぶつかっても押し戻されにくい。軽いほど、一打で前にも横にも大きく動ける。</dd>
+ <dt>安定</dt><dd>高いほど、連打や衝突で体が傾きにくく、転びにくい。円の外に出ると、安定が高くても負け。</dd></dl>
+ <h4>こんな力士は、こう攻める</h4>
+ <b>押す力が強く、重い力士</b><p>早めに真ん中を叩いて前へ。相手に密着したら、正面からじわじわ押し込もう。</p>
+ <b>押す力が強く、軽い力士</b><p>相手の正面に向きを合わせて短く連打。すれ違ったら、いったん指を離して行き過ぎを防ごう。</p>
+ <b>重く、安定の高い力士</b><p>中央で相手の突進を受け止めよう。相手が傾いたら、拍子よく叩いて押し返そう。</p>
+ <b>軽く、安定の低い力士</b><p>正面の押し合いは短めに。右へ動くなら左側、左へ動くなら右側を叩いて、横からぶつかろう。</p>
+ <button class="full" onclick="guide(2)">特技・必殺技・縁の手引き</button></section>`
+}
+function bio(i){
+ const [n,s,b]=data[i];return b+(i===15?'森で最も厚い和紙をまとった、角界きっての重量級。':i===17?'一枚羽の薄い和紙で折られ、風を味方に空を舞う。':i===6?'幾重もの和紙を固く折った両足は、岩のように動かない。':s[1]==5?'重ねた和紙の厚さは一門随一。':s[1]==2?'軽い和紙で仕立てた足が、ひらりと宙を切る。':'')
+}
+function skillRows(i,rep=false){
+ const [n,s,b,g,p,u]=data[i];
+ return [['本人の特技','条件を満たすと自動',p],['必殺技','試合中にボタンで発動',u],...rep?[]:[['大将の力','３人目に選ぶと全試合で有効',g]]].map(([h,m,t])=>`<div class="tech"><b>${h}</b> <small>${m}</small><p>${t}</p></div>`).join('')
+}
+const chapters=[
+[['勝つには','手前の赤い印があなた。相手を俵（円のふち）の外へ押し出すか、転ばせると勝ちです。自分が先に出たり転んだりすると負けです。'],
+['赤いところをトントン','手前の赤い部分を１回叩くたびに、箱が揺れて力士が跳ねます。最初は真ん中を１秒に３回ほど。力士に近い位置ほど強く揺れます。'],
+['行きたい方向の反対側を叩く','右へ寄せたいときは左側、左へ寄せたいときは右側。相手の位置やぶつかる角度でも動きは変わります。'],
+['指を離すのも一手','緑の体力が減ると押す力が弱くなります。橙の傾きが満タンになると転倒。どちらも少し休むと回復します。'],
+['長引いたら中央へ','40秒から円が縮みます。75秒で中央に近い方の勝ち。同時に決着すると同じ２人で取り直します。']],
+[['３つの力は５段階','数字が大きいほど、その性質が強い力士です。札の数字は特技や大将の効果が加わる前の値です。'],
+['押す力 ｜ 一打の勢い','高いほど、叩いたときの勢いが増します。正面でぶつかって押し込むのが得意です。'],
+['重さ ｜ 踏ん張りと身軽さ','重いほど衝突ではじかれにくく、一打で進む距離は短くなります。軽い力士は前にも横にも動きやすい分、押し返されやすくなります。'],
+['安定 ｜ 転びにくさ','高いほど連打や衝突で傾きにくくなります。安定が高くても円から出れば負けです。'],
+['俊敏さと疲れ方','身軽さは重さや横移動の特技で変わります。重さだけで押す力や体力消費は決まりません。速い連打ほど疲れやすくなります。']],
+[['本人の特技は自動','例えば熊乃岳は相手に密着すると重さが35％増します。ボタンを押す必要はありません。'],
+['必殺技は自分で発動','本番では基本30秒、練習では５秒で準備完了。画面下の技名が光ったらタップ。演出中は試合が止まります。時間がたまればまた使えます。'],
+['届く距離まで近づく','熊手、岩落とし、巻き付きは近距離専用。「もっと近くへ」と出たら、技名が光るまで近づこう。'],
+['大将の力はチーム全体に','３人目の力士が持つ大将の力は、最初の試合から代表戦まで有効。相手や土俵に効くものもあります。'],
+['縁は組み合わせ次第','日ノ丸と祭丸を同じチームに入れると、２人の押す力が10％上がります。大黒丸と福ノ海が味方なら２人の体力回復が30％上がり、熊乃岳が大将なら大狸の重さが20％増します。雷ノ富士と武蔵岩、海幸丸と山幸丸がそれぞれ対戦すると、両者の押す力が20％上がります。']],
+[['部屋を１つ選ぶ','部屋ごとに５人の力士がいます。入門では相手がゆっくり、本気では速く叩きます。相手の部屋は抽選です。'],
+['出場順に３人を選ぶ','力士の名前か横スワイプで札を切り替え、「１人目に選ぶ」から順に決めます。上の選んだ名前を押すと外せます。迷ったら「おまかせ」で３人を自動選出。'],
+['勝った取組の点を足す','１人目の先鋒と２人目の中堅は各１点。３人目の大将は２点です。最初の２戦で負けても大将が勝てば追いつけます。'],
+['同点なら代表戦','３試合の合計が２対２なら、出ていない２人から代表を１人選びます。この一番に勝つと優勝です。']]
+];
+function guide(j=0){
+ modal.innerHTML=`<div class="guideHead"><div class="bar"><h2>紙相撲の手引き</h2><button onclick="modal.close()">閉じる</button></div><div class="row">${['操作','能力','技と縁','団体戦'].map((v,k)=>'<button class="'+(j===k?'blue':'')+'" onclick="guide('+k+')">'+v+'</button>').join('')}</div></div>`+chapters[j].map(([h,t],n)=>`<section><h3>${n+1}　${h}</h3><p>${t}</p>${j===0&&n===1?'<div class="keys"><span>↗ 右へ</span><span>↑ 前へ</span><span>↖ 左へ</span></div>':j===1&&!n?meters('435'):''}</section>`).join('')+`<button class="full red" onclick="${j<3?'guide('+(j+1)+')':'modal.close()'}">${['次へ　能力の見方','次へ　技と縁','次へ　団体戦','手引きを閉じる'][j]}</button>`
+ if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+
+function rules(){guide()}
+function navBar(t,back){return `<div class="bar"><button onclick="${back}">‹ 戻る</button><b>${t}</b><button onclick="rules()">遊び方</button></div>`}
+function choose(i){selected=i;focusId=-1;practice=false;side=i;ai=Math.floor(Math.random()*5);picks=[];other=shuffle(list(ai));score=[0,0];round=0;log=[];draft()}
+function pick(i){const y=scrollY;if(picks.includes(i))picks.splice(picks.indexOf(i),1);else if(picks.length<4)picks.push(i);draft();window.scrollTo(0,y)}
+let focusId=-1;
+function showRoster(rep){
+ const cards=[...app.querySelectorAll('.card')],rail=document.createElement('div'),tabs=document.createElement('div');
+ tabs.className='lineup';rail.className='roll roster';app.append(tabs,rail);rail.insertAdjacentHTML('afterend',commonGuide());
+ const ids=list(side).filter(i=>!rep||!picks.includes(i));
+ function mark(n){focusId=ids[n];[...tabs.children].forEach((b,j)=>b.classList.toggle('here',n===j))}
+ function width(){return cards[0].getBoundingClientRect().width+14}
+ cards.forEach((card,j)=>{
+ const i=ids[j],btn=document.createElement('button');btn.textContent=nameOf(i);
+ btn.onclick=()=>rail.scrollTo({left:width()*j,behavior:'smooth'});tabs.append(btn);
+ rail.append(card);const portrait=document.createElement('canvas');portrait.width=248;portrait.height=232;
+ card.firstChild.prepend(portrait);
+ c=portrait.getContext('2d');c.scale(2,2);c.translate(-138,-116);const q=make(i,-1);q.y=0;doll(q);
+
+ });
+ rail.onscroll=()=>{if(mode==='draft'&&rail.isConnected)mark(Math.max(0,Math.min(cards.length-1,Math.round(rail.scrollLeft/width()))))};
+ let n=Math.max(0,ids.indexOf(focusId));mark(n);rail.scrollLeft=n*width()
+}
+function draft(){
+ mode='draft';const rep=round===3;
+ page((rep?'':navBar('二　出場順','selectHouse()'))+`${banner(side,houses[side][0]+'部屋')}<p>相手は${houses[ai][0]}部屋　／　${rep?'２対２。控えから１人選んで決着':'選んだ順に１人ずつ出場'}</p><div class="sticky"><div class="row">${[0,1,2].map(j=>`<button class="slot" ${rep||picks[j]==null?'disabled':''} onclick="pick(${picks[j]})">${j+1}人目 ${roles[j]} · ${j===2?2:1}点<b>${picks[j]!=null?nameOf(picks[j]):'未選択'}</b></button>`).join('')}</div>${rep?'':`<div class="row" style="margin-top:6px"><button onclick="picks=shuffle(list(side)).slice(0,3);draft()">おまかせで３人選ぶ</button><button class="red" ${picks.length!==3?'disabled':''} onclick="match()">${picks.length===3?'組み合わせを見る':'あと'+(3-picks.length)+'人選ぶ'}</button></div><div class="sub">${picks.length===3?'順番を変えるには、上の力士名を押して選び直そう。':picks.length===2?'３人目は大将。札の「大将の力」を比べよう。':'下の札を横にめくり、'+(picks.length+1)+'人目を選ぼう。迷ったら「おまかせ」。'}</div>`}</div>`+list(side).filter(i=>!rep||!picks.includes(i)).map(i=>{
+ const [n,s,b,g,p,u]=data[i],sel=picks.indexOf(i);
+ return `<div class="card ${sel>=0?'chosen':''}" style="--ink:${color(i)}"><div class="bar"><h3>${n}</h3><button class="${sel>=0?'':'blue'}" ${!rep&&sel<0&&picks.length===3?'disabled':''} onclick="${rep?'picks.push('+i+');match()':'pick('+i+')'}">${rep?'代表に決定':sel>=0?'選択を外す':picks.length===3?'控え':(picks.length+1)+'人目に選ぶ'}</button></div><div class="bio">${bio(i)}</div>${meters(s)}${skillRows(i,rep)}</div>`
+
+ }).join(''));showRoster(rep)
+}
+function match(){
+ mode='ready';const i=picks[round],j=other[round];page(navBar('三番勝負',round===3?'picks.pop();draft()':round?'if(confirm(&quot;団体戦を終了してタイトルに戻りますか？&quot;))home()':'draft()')+`<div class="vs"><img src="${art[side]}"><img src="${art[ai]}"></div><div class="result"><span class="seal">${round===3?'代表決定戦':roles[round]+'戦'}</span><h2>あなた ${score[0]} 対 ${score[1]} 相手</h2><p>${round===3?"勝った方が優勝":("この取組に勝つと"+(round===2?2:1)+"点。３点で優勝。")}</p></div>`+[i,j].map((v,k)=>`<div class="card" style="--ink:${k?'#206594':'#b33b25'}"><small>${k?'相手':'あなた'}　${houses[H(v)][0]}部屋</small><h2>${nameOf(v)}</h2><p>${k?'相手の特技　'+data[v][4]:plays[v]}</p><details><summary>必殺技と大将の効果</summary><p>ボタンで発動　${data[v][5]}</p><p>全試合で有効　${data[(k?other:picks)[2]][3]}</p></details>${bond(v,k?i:j,k?other:picks)?'<b class="seal">'+bonus[v]+'</b>':''}</div>`).join('')+`<button class="red full" onclick="begin()">取組開始</button><p class="sub">合図が消えたら、手前の赤い所を叩こう。傾いたら指を離そう。</p>`)
+}
+function bond(i,j,a){return (i===0||i===4)?a.slice(0,3).includes(4-i):i===19?a[2]===15:(i===20||i===21)?a.slice(0,3).includes(41-i):[5,6,13,14].includes(i)&&i+j===(i<10?11:27)}
+function make(i,d){return {i,d,x:0,y:d*64,vx:0,vy:0,tilt:0,energy:100,last:-5,sign:0,charge:0,cd:30,active:0,weak:0,slow:0,fold:0,air:0,bag:0,save:true,jump:0,cap:i,power:1,mass:1,steady:1,regen:1,axis:1,cost:1,combo:0}}
+function stats(a,b,team){
+ const i=a.i,[f,m,s]=data[i][1].split('').map(Number),g=a.cap=team[2],e=b.cap;
+ a.mass=(.58+.115*m)*(g===1?1.12:g===6?1.2:g===19?1.15:g===22?1.06:1)*(i===12&&H(b.i)===1?1.3:1)*(i===19&&g===15?1.2:1);
+ a.power=(.67+.09*f)*(g===0?1.1:g===5?1.2:g===6?.95:g===9?1.12:g===19?.9:g===22?1.06:1)*(e===3?.9:1)*(i===0&&round===0?1.15:i===22&&H(b.i)===3?1.25:i===20&&score[a.d===1?0:1]<score[a.d===1?1:0]?1.25:1);
+ if(bond(i,b.i,team)) {if(i<=4)a.power*=1.1;else if(i<15)a.power*=1.2;else if(i>=20)a.regen*=1.3}
+ a.steady=(.62+.105*s)*(g===11?1.12:1)*(i===3&&round===1?1.33:1);
+ a.axis=(g===2?1.25:g===17?1.35:1)*(e===12?.7:1)*(i===11?1.35:i===18?1.6:1);
+ a.cost=(g===15?.8:1)*(i===17&&round===0?.65:1);
+ a.regen*=(g===4?1.3:g===24?1.4:1)*(e===13?.8:1);
+ a.cd=30+(e===16?5:0)-(g===20?3:0)
+}
+function init(){
+ time=0;R=155;waves=[];cpuAt=.5;expiry=0;
+ actors=[make(picks[round],1),make(other[round],-1)];
+ actors[0].cap=picks[2];actors[1].cap=other[2];
+ stats(actors[0],actors[1],picks);stats(actors[1],actors[0],other)
+}
+const len=a=>Math.hypot(a.x,a.y),gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),on=a=>a.active>time;
+function scale(a){return a.i===21?(on(a)?1.4:a.cap===21?1.12:1):a.i===11?(on(a)?1.305:.87):a.i===15?1.13:1}
+function weight(a,b){return a.mass*(a.i===1&&time-a.last>.6?1.35:a.i===6&&a.energy>=50?1.2:a.i===15&&gap(a,b)<76?1.35:1)*(on(a)&&a.i===1?2:1)*scale(a)}
+function say(s){notice=s;expiry=time+2.4}
+function tap(a,b,x,y){
+ const i=a.i,dt=time-a.last;if(dt<.092||y*a.d<0)return;
+ const sign=Math.sign(x),near=Math.max(.18,1-Math.hypot(a.x-x,a.y-y)/300);
+ const rush=dt<.21; a.combo=rush?Math.min(5,a.combo+1):0;
+ let p=(22+15*near)*a.power*(.26+.0074*a.energy)*(a.weak>time?.5:1)*(a.slow>time?.55:1)*(on(a)&&i===0?1.4:1);
+ if(dt>.23&&dt<.42)p*=1.12;if(i===2&&sign!==a.sign&&dt<.6)p*=1.35;
+ if(i===23&&dt>.24&&dt<.46)p*=1.35;
+ if(i===5)p*=1+a.combo*.11;
+ if(i===4&&time<5||a.cap===14&&time<6)p*=1.25;
+ if(i===10)p*=Math.floor(time/3)%2?.86:1.24;
+ if(i===13&&gap(a,b)<83)p*=1.2;
+ if(i===14&&len(b)>R*.7)p*=1.3;
+ if(i===16&&on(a))p*=.5;
+ if(i===21&&on(a))p*=.75;
+ const lateral=Math.max(-1,Math.min(1,(a.x-x)/150));
+ a.vx+=p*(lateral*.51*a.axis+Math.max(-.45,Math.min(.45,(b.x-a.x)/180)))/weight(a,b);
+ a.vy-=a.d*p*(1-.32*Math.abs(lateral))*(a.d*(a.y-b.y)<-12?-.72:1)/weight(a,b);
+ a.energy=Math.max(0,a.energy-(rush?6:4)*a.cost);
+ a.tilt+=(rush?3.7:1.15)*(i===5?1.32:1)*(near+.47)/a.steady;
+ b.tilt+=near*(actors.some(v=>v.cap===23)?2:1);
+ if(a.d>0){taps++;if(a.tilt<60&&time>expiry)say(rush?'連打中！ 傾きが増えやすい':dt>.23&&dt<.42?'いい拍子！ 押す力が上がった':'トン！ 力士の近くほど強く揺れる');}
+ a.last=time;a.sign=sign;a.jump=1;
+ waves.push({x,y,t:time,d:a.d});knock(a.d>0?182:122)
+}
+function special(a,b){
+ if(a.charge<a.cd)return;
+ a.charge=0;let i=a.i,d=a.d,near=gap(a,b)<115;
+ a.active=time+(i===1||i===23?4:5);let missed=false;
+ switch(i){
+ case 2:a.vx=(a.x>0?-1:1)*365;break;
+ case 3:b.weak=time+5;break;
+ case 4:a.tilt*=.5;a.energy=Math.min(100,a.energy+60);break;
+ case 5:a.vy=-d*690;break;
+ case 6:if(near)b.tilt+=42;else missed=true;break;
+ case 7:for(let q of actors){q.vx+=q.x*2.1;q.vy+=q.y*2.1}break;
+ case 8:case 13:case 20:b.vx+=(a.x-b.x)*2;b.vy+=(a.y-b.y)*2;if(i===8)b.tilt+=20;if(i===13)b.slow=time+3;if(i===20)b.air=time+.4;break;
+ case 9:a.vy=-d*420;a.vx=(a.x>0?-1:1)*235;break;
+ case 10:b.vy-=d*270;break;
+ case 11:a.active=time+6;break;
+ case 12:b.slow=time+5;break;
+ case 14:a.vx=a.vy=0;b.vy=-d*205;break;
+ case 15:if(near)b.vx+=(b.x>0?1:-1)*350;else missed=true;break;
+ case 17:a.air=time+.45;a.vx=-a.x*3;a.vy=-a.y*3;break;
+ case 18:if(near)b.fold=time+5;else missed=true;break;
+ case 19:b.tilt+=36;a.tilt+=14;break;
+ case 21:a.active=time+7;break;
+ case 23:a.active=time+4;break;
+ case 24:b.vy-=d*(100+a.bag*3);a.bag=0;break;
+ }
+ spotlight(a,b,missed);
+knock(460);say(nameOf(i)+'「'+data[i][5].split('・')[0]+'」'+(missed?' 距離が遠い！':''))
+}
+function step(dt){
+ time+=dt;const [a,b]=actors,dist=gap(a,b);
+ R=Math.max(48,155*(1+actors.reduce((v,q)=>v+(q.cap===7?-.08:q.cap===10?.08:0),0))-Math.max(0,time-40)*4);
+ if(time>=cpuAt){
+  const dx=b.x-a.x;
+  if(b.tilt<67&&b.energy>14)tap(b,a,Math.max(-180,Math.min(180,b.x+dx*1.45+(Math.random()-.5)*(easy?160:90))),-100);
+  if(dist<110&&time>b.cd+1&&b.charge>=b.cd){special(b,a);cpuAt=time+.35;return null}
+  cpuAt=time+(easy?.35:.24)+Math.random()*(easy?.19:.12)
+ }
+ for(const q of actors){
+  let rest=time-q.last>.4;
+  q.jump=Math.max(0,q.jump-dt*6);q.charge=Math.min(q.cd,q.charge+dt);
+  q.energy=Math.min(100,q.energy+dt*(rest?28:11)*q.regen);
+  q.tilt=Math.max(0,q.tilt-dt*(rest?(q.i===8?51:34):16)*(q.cap===18?1.25:1));
+  if(q.i===23&&on(q)&&Math.floor(time*3)!==Math.floor((time-dt)*3)){a.tilt+=6;b.tilt+=6}
+  const drag=Math.exp(-dt*(q.i===9?2.8:3.65)*(q.cap===5?.85:1)*(actors.some(z=>z.cap===8)?1.22:1)*(q.slow>time?1.6:1));
+  q.vx*=drag;q.vy*=drag;q.x+=q.vx*dt;q.y+=q.vy*dt;
+  if(q.i===16&&on(q)&&dist<100)actors[q===a?1:0].vy-=q.d*dt*115;
+ }
+ const r=29*(scale(a)+scale(b)),l=gap(a,b);
+ if(l<r&&a.air<=time&&b.air<=time){
+  const x=l?(a.x-b.x)/l:0,y=l?(a.y-b.y)/l:1,m=weight(a,b),n=weight(b,a);
+  const hit=Math.max(0,(b.vx-a.vx)*x+(b.vy-a.vy)*y);
+  if(hit>30&&time-impact>.45){impact=time;knock(95);if(first&&performance.now()>=freeze){first=false;cut('ぶつかった！','拍子よく叩いて押し込もう',600)}}
+  for(const q of actors){
+   const ratio=q===a?n/(m+n):-m/(m+n);
+   q.x+=x*(r-l)*ratio;q.y+=y*(r-l)*ratio;
+   const v=hit*ratio*(q.i===19?.95:1.3);
+   q.vx+=v*x;q.vy+=v*y;
+   q.bag=Math.min(100,q.bag+hit*.09);
+   q.tilt+=Math.abs(v)*.055/q.steady*(q.fold>time?2:1)*(q.i===7&&len(q)<90?.55:1)*(q.i===22&&on(q)?.25:1)*(q.i===11&&on(q)?1.6:1)
+  }
+ }
+ for(const q of actors){
+  if(q.tilt>=100&&q.i===16&&q.save&&len(q)<R){q.save=false;q.tilt=30;say('狐ノ宮が身代わりで復帰！')}
+ }
+ const out=q=>len(q)>=R||q.tilt>=100;
+ if(out(a)&&out(b))return -1;
+ if(out(a)||out(b))return out(a)?1:0;
+ if(time>=75)return Math.abs(len(a)-len(b))<.01?-1:len(a)<len(b)?0:1;
+ return null
+}
+const pi=Math.PI;
+function poly(pts,col,stroke){c.beginPath();for(let [x,y] of pts)c.lineTo(x,y);c.closePath();c.fillStyle=col;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=.8;c.stroke()}}
+function oval(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,pi*2);c.fillStyle=col;c.fill()}
+function label(txt,x,y,col,size){c.fillStyle=col;c.font='bold '+size+'px serif';c.textAlign='center';c.fillText(txt,x,y)}
+let practice=false,freeze=0,ending=null,impact=-5,first=true,edge=false,fall=-1,fallProgress=0,taps=0,shrunk=false;
+function doll(q,dx=0){
+ const i=q.i,k=color(i),ink='#202838',skin=['#ffcf96','#ecab77','#ffdcaa','#ffbd8c','#f5bf88'][i%5],w=23+Number(data[i][1][1])*2,d=q.d;
+ const home=mode==='home',z=scale(q)*(home?1.58:1),rock=q.jump,down=q===actors[fall]?fallProgress:0;
+ c.save();c.translate(200+q.x+dx,221+.73*q.y);
+ oval(3,3,34*z,8*z,'#40211442');oval(0,0,30*z,5*z,d>0?'#ba3526':'#164f7a');
+ let kick=0,wobble=0;
+ if(fx&&mode==='fight'&&time-fx.born<.9&&!fx.missed){
+ const t=(time-fx.born)/.9;
+ if(fx.a===q){kick=Math.sin(t*pi)*([2,9,17].includes(fx.i)?29:12);wobble=Math.sin(t*pi*2)*.24}
+ else if([6,8,13,15,18,19,20,23,24].includes(fx.i))wobble=Math.sin(t*pi*6)*(1-t)*.34
+ }
+ c.rotate(wobble);c.scale(z,z);c.translate(0,-kick-rock*13-(q.air>time?32:0));c.rotate(d*(.055+Math.sin(time*7)*.026+rock*.23+q.tilt*.0055+down*1.12));
+ if(on(q))oval(0,-2,42,6,'#ffbe45aa');
+ function paper(p,col,fold=true){
+ poly(p,col,'#fff8dd');if(fold){poly([p[0],p[1],p[2]],'#72331122');poly([p[0],p[p.length-1],p[2]],'#ffffff15')}
+ }
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1);
+ let foot=q.fold>time&&s===1?12:30;
+ paper([[1,-26],[w-3,-22],[foot,4],[7,2]],skin);
+ paper([[7,2],[foot,4],[foot+8,-7],[20,-9]],'#fff1ce');
+ c.restore()}
+ paper([[-w,-15],[-w+7,-48],[-7,-57],[w-6,-48],[w,-15],[0,-10]],skin);
+ poly([[0,-52],[w-6,-48],[w,-16],[0,-13]],'#94351627');
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1);c.translate(w-7,-45);c.rotate(-.24-rock*.4);
+ paper([[-7,1],[6,-6],[22,10],[13,20]],skin);
+ paper([[7,13],[17,3],[21,8],[11,17]],k);
+ paper([[12,17],[22,8],[27,16],[21,22]],skin);
+ c.restore()}
+ paper([[-w-1,-27],[0,-23],[w+1,-27],[w,-14],[0,-8],[-w,-14]],k,false);
+ paper([[-11,-23],[11,-23],[9,-6],[0,-3],[-9,-6]],'#fff6d8');label(nameOf(i)[0],0,-9,k,14);
+ c.translate(d*3,-1);
+ paper([[-23,-71],[-12,-81],[13,-81],[23,-70],[21,-49],[9,-42],[-12,-42],[-22,-51]],skin,false);
+ poly([[0,-76],[22,-70],[20,-50],[8,-43],[0,-43]],'#96300320');
+ paper([[-24,-60],[-26,-73],[-15,-84],[14,-84],[26,-74],[24,-60],[17,-72],[-17,-72]],ink,false);
+ paper([[-6,-81],[-12,-91],[0,-95],[12,-91],[6,-81]],ink);
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1);
+ if(H(i)===3)paper([[11,-79],[24,-94],[22,-73]],k);
+ poly([[3,-61],[17,-67],[16,-62],[4,-58]],ink);oval(10,-56,2.3,2.8,ink);
+ poly([[12,-52],[20,-55],[16,-49]],'#d36b47');c.restore()}
+ rect(-5,-49,10,2,ink);paper([[-24,-77],[24,-77],[23,-70],[-23,-70]],k);
+ label(houses[H(i)][1],0,-69,'#fff5bc',11);
+ c.restore()
+}
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function paint(){
+ c.clearRect(0,0,400,420);
+ const home=mode==='home',red='#bc3927',blue='#214f68';
+ c.save();
+ if(home){
+ oval(200,179,155,155,'#d84b30');
+ for(let j=0;j<30;j++){c.save();c.translate(200,179);c.rotate(j*pi/15);poly([[0,0],[0,-155],[16,-154]],'#ffda8329');c.restore()}
+ for(let [x,y] of [[14,85],[285,55],[250,109],[40,46]]){rect(x,y,96,6,'#ebc27a');rect(x+23,y-9,51,5,'#ebc27a')}
+ c.translate(0,65);c.scale(1,.86)
+ }else{
+ const j=Math.max(...actors.map(a=>a.jump));c.translate(0,j*3*Math.sin(time*82));
+ }
+ poly([[6,home?159:65],[394,home?159:65],[394,376],[380,392],[20,392],[6,376]],'#92522c');
+ for(let x=12;x<390;x+=7)rect(x,363,3,18,'#66351f77');
+ rect(6,home?159:54,388,home?204:309,'#cf975a');
+ rect(10,home?163:58,380,home?196:301,'#f2d49e');
+ if(!home)rect(10,221,380,138,'#e69269');
+ oval(200,221,R,R*.73,'#ffe5b2');
+ if(!home){c.save();c.beginPath();c.rect(6,221,388,140);c.clip();oval(200,221,R,R*.73,'#f9b58a');c.restore()}
+ for(let j=0;j<700;j++)rect(12+j*137%374,(home?165:60)+j*43%(home?190:296),1+j%6,.8,j%2?'#95521624':'#ffffff40');
+ for(let j=0;j<52;j++){
+ const a=j*pi/26,b=a+.108,p=(a,r)=>[200+Math.cos(a)*r,221+.73*Math.sin(a)*r];
+ poly([p(a,R-5),p(b,R-5),p(b,R+5),p(a,R+5)],j%2?'#fff1b2':'#f9df9c','#936036')}
+ for(const n of [-1,1])rect(160,219+n*25,80,4,'#fff8dc');
+ if(!home){
+ for(const sign of [-1,1]){
+ c.save();c.translate(200,0);c.scale(sign,1);
+ poly([[-187,59],[-157,59],[-187,89]],'#f2bd66','#ffdfa7');
+ poly([[-187,59],[-157,59],[-177,65]],'#d3964e');
+ poly([[-187,59],[-177,65],[-187,89]],'#ffc574');
+ c.restore()
+ }
+ if(actors.some(a=>a.i===7&&on(a)))poly([[8,221],[201,202],[393,221],[201,242]],'#996936');
+ rect(10,220,380,2,'#af412688');
+ if(performance.now()>=freeze)label('相 手 の 陣',68,80,blue,14);
+ for(let j=0;j<3;j++){let x=8+129*j;rect(x,359,126,40,red);
+ if(j===1&&!taps&&!ending&&performance.now()>=freeze){c.strokeStyle='#ffe693';c.lineWidth=4+2*Math.sin(time*9);c.strokeRect(x+3,362,120,34);c.lineWidth=1;label('▼',200,350+Math.sin(time*8)*4,'#992414',20)}if(performance.now()>=freeze)label(['↗ 右へ','↑ 叩く','↖ 左へ'][j],x+63,385,'#fff9df',17)}
+ waves=waves.filter(w=>time-w.t<.42);
+ for(const w of waves){let n=(time-w.t)/.42;c.globalAlpha=1-n;c.beginPath();c.ellipse(200+w.x,221+w.y*.73,5+n*67,4+n*43,0,0,pi*2);c.strokeStyle=w.d>0?'white':blue;c.lineWidth=4;c.stroke();if(w.d>0)label('トン',Math.max(25,Math.min(375,200+w.x)),209+w.y*.73-35*n,red,20);c.globalAlpha=1}
+ }
+ for(const q of actors.slice().sort((a,b)=>a.y-b.y)){
+ if(q.i===16&&on(q)){c.globalAlpha=.5;doll(q,-42);doll(q,42);c.globalAlpha=1}
+ let offset=home?0:Math.max(0,25-Math.abs(actors[0].x-actors[1].x)/2)*Math.max(0,Math.min(1,(130-gap(...actors))/55))*(actors[0].x>actors[1].x?1:-1)*q.d;
+ doll(q,offset);
+ if(!home){let x=Math.max(27,Math.min(373,200+q.x+offset)),y=221+.73*q.y+(q.d>0?9:-119);rect(x-24,y,48,18,q.d>0?red:blue);label(q.d>0?'あなた':'相手',x,y+14,'white',12)}
+ }
+ if(!home)effects();if(!home&&time-impact<.26){c.save();c.translate(200+(actors[0].x+actors[1].x)/2,180+(actors[0].y+actors[1].y)*.365);for(let i=0;i<12;i++){c.rotate(pi/6);poly([[-4,10],[0,32+i%3*8],[4,10]],'#fffbad')}c.restore()}
+ c.restore()
+}
+function entrance(){
+ cinema=true;const layer=document.createElement('div');layer.className='entry';layer.innerHTML=`<img src="${hall}"><div><small>五部屋対抗　紙相撲興行</small><strong>${practice?'稽古':round===3?'代表決定戦':roles[round]+'戦'}</strong><b>${nameOf(actors[0].i)}　対　${nameOf(actors[1].i)}</b></div><button>土俵へ　›</button>`;
+ app.append(layer);const stage=$('arena');stage.classList.add('approach');
+ function go(){
+ if(!layer.isConnected)return;
+ layer.remove();stage.classList.remove('approach');cinema=false;last=performance.now();
+ cut('はっけよい！','合図が消えたら、赤い所をトントン',850);raf=requestAnimationFrame(frame)
+ }
+ layer.lastChild.onclick=go;setTimeout(go,reduced?50:2300)
+}
+const verbs=['押す力を強化','踏ん張る','横へ跳ぶ','相手を弱める','体勢を立て直す','一直線に突進','揺さぶる','両者を弾く','引き寄せる','斜めに突進','波で押し出す','巨大化','動きを鈍らせる','網で引き寄せる','押し返す','横へ投げる','分身','中央へ跳ぶ','足を崩す','両者を揺らす','釣り上げる','巨大化','転倒を防ぐ構え','連続で揺らす','衝撃を返す'];
+function spotlight(a,b,missed){
+ const i=a.i,txt=data[i][5].split('・'),mine=a===actors[0];
+ fx={a,b,i,born:time,missed};
+ cut(txt[0],missed?'距離が遠くて届かなかった':txt.slice(1).join('・'),2250);
+ const el=$('cut');el.classList.add('bigMove');el.style.setProperty('--portrait','url('+art[H(i)]+')');el.style.setProperty('--tone',palette[H(i)]);
+ el.insertAdjacentHTML('afterbegin','<b>'+(mine?'あなた':'相手')+'・'+nameOf(i)+'　必殺技</b>');el.insertAdjacentHTML('beforeend','<em>'+verbs[i]+'</em>');
+ if(!reduced){
+ el.animate([{transform:'translateX(90%) rotate(-5deg)'},{transform:'translateX(-2%) rotate(-3deg)',offset:.14},{transform:'rotate(-3deg)',offset:.91},{opacity:0,transform:'translateX(-40%)'}],{duration:2220});
+ zoom(a,1.36,2200)
+ }
+}
+function zoom(q,z,d){
+ if(reduced||!cv||cv.id!=='arena')return;
+ cv.style.transformOrigin=(50+q.x/4)+'% '+((182+.73*q.y)/4.2)+'%';
+ cv.animate([{transform:'scale(1)'},{transform:'scale('+z+')',offset:.26},{transform:'scale('+z+')',offset:.72},{transform:'scale(1)'}],{duration:d})
+}
+function effects(){
+ if(!fx||fx.missed||performance.now()<freeze)return;
+ const {a,b,i}=fx,t=(time-fx.born)/.96;if(t>=1)return;
+ const x=200+a.x,y=181+.73*a.y,X=200+b.x,Y=181+.73*b.y,k=palette[H(i)];
+ c.save();c.globalAlpha=Math.min(1,(1-t)*2);c.strokeStyle=k;c.lineWidth=4;
+ if([8,13,18,20].includes(i)){
+ for(let j=-1;j<=1;j++){c.beginPath();c.moveTo(x,y+j*8);c.quadraticCurveTo((x+X)/2+45*j,(y+Y)/2-55*(1-t),X,Y+j*12);c.stroke()}
+ }else if([5,9,10,14,15,24].includes(i)){
+ for(let j=-2;j<=2;j++){
+ const x0=i===15?X:x+j*18,y0=i===15?Y+j*7:y;
+ const dx=i===15?Math.sign(b.x||1)*100*t:0,dy=i===15?0:-a.d*145*t;
+ poly([[x0,y0],[x0+dx-7,y0+dy],[x0+dx+7,y0+dy-12],[x0+dx+14,y0+dy+4]],j%2?k:'#fff2af')
+ }
+ }else{
+ for(let j=0;j<3;j++){
+ const r=12+((t*120+j*36)%108);c.beginPath();c.ellipse(x,y+24,r,r*.54,0,0,7);c.strokeStyle=j%2?k:'#ffdc63';c.stroke()
+ }
+ }
+ for(let j=0;j<16;j++){const v=j*2.4,r=32+105*t;c.save();c.translate(x+r*Math.cos(v),y+r*Math.sin(v)+56*t*t);c.rotate(v+t*5);rect(-3,-6,6,12,j%2?'#ffe590':k);c.restore()}c.restore()
+}
+
+function begin(){
+ fx=null;pending=null;freeze=0;
+ init();first=true;edge=shrunk=false;fall=-1;impact=-5;ending=null;fallProgress=taps=0;mode='fight';if(practice){actors[0].cd=5;cpuAt=Infinity}page(`<div class="battle"><div class="bar"><button onclick="pause()">休止</button><b>${practice?'練習':roles[round]+'　自分 '+score[0]+' − '+score[1]+' 相手'}　<span id="timer"></span></b><button onclick="toggleSound(this)">音 ${sound?'入':'切'}</button></div><div id="foe" style="--portrait:url(${art[ai]})"></div><div class="stage"><canvas id="arena" width="800" height="840"></canvas><div id="cut" hidden></div></div><div id="me" style="--portrait:url(${art[side]})"></div><p id="event"></p><button class="full" id="special" onclick="use()">必殺技</button><p id="hint">${data[actors[0].i][5]}<br>傾きが満タンで転倒。指を離すと回復。</p>${practice?'<button onclick="practice=false;selectHouse()">稽古を終えて部屋を選ぶ</button>':''}</div>`);
+ board('arena');cv.onpointerdown=e=>{
+  if(mode!=='fight'||cinema||ending||pending!==null||performance.now()<freeze)return;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width-200,y=((e.clientY-r.top)*420/r.height-221)/.73;
+  if(y<0){say('手前の半分を叩こう');return}
+  if(y<=250)tap(actors[0],actors[1],x,Math.min(208,y))
+ };last=performance.now();say('赤い所をトントン。手前があなた！');paint();hud();entrance()
+}
+let pending=null;
+
+function use(){if(mode==='fight'&&!cinema&&performance.now()>=freeze&&!ending&&pending===null&&!$('special').disabled){special(...actors);hud()}}
+function hud(){
+ for(let k=0;k<2;k++){
+  const a=actors[k],id=k?'foe':'me';
+  if(!$(id).innerHTML)$(id).innerHTML=`<div class="fighter"><strong style="color:${k?'#215a89':'#ad3424'}">${nameOf(a.i)}</strong>体力<div>傾き</div></div><div class="fighter"><b>${k?'相手':'あなた'}</b><div class="life"><i id="e${k}"></i></div><div class="life danger"><i id="t${k}"></i></div></div>`;
+  $('e'+k).style.width=a.energy+'%';$('t'+k).style.width=a.tilt+'%'
+ }
+ const foe=actors[1];$('foe').querySelector?.('b')?.replaceChildren(practice?'練習相手':'相手の技 '+Math.ceil(foe.cd-foe.charge)+'秒');
+ const a=actors[0],bt=$('special'),ready=a.charge>=a.cd;
+ const close=[6,15,18].includes(a.i)&&gap(a,foe)>=115;
+ bt.disabled=!ready||close;bt.classList.toggle('lit',ready&&!close);bt.style.setProperty('--pct',100*a.charge/a.cd+'%');
+ bt.textContent='必殺技「'+data[a.i][5].split('・')[0]+'」'+(ready?(close?'　もっと近くへ':'　押して発動'):'　あと '+Math.ceil(a.cd-a.charge)+' 秒');
+ $('timer').textContent=Math.floor(time)+'秒';
+ const advice=a.tilt>65?'転びそう！ 指を離して傾きを戻そう':a.energy<25?'押す力が低下。指を離して体力を回復':time<expiry&&notice.startsWith('手前の半分')?'上側は相手の陣地。赤い所を叩こう':!taps?'手前の赤い「↑ 叩く」をタップ':ready&&close?'技が届くまで、真ん中を叩いて近づこう':practice&&taps<3?'同じ所をあと'+(3-taps)+'回。力士が前に進むよ':ready?'下の必殺技ボタンを押すと発動！':len(a)>R*.78?(Math.abs(a.x)>R*.45?(a.x>0?'右端を叩いて左へ戻ろう':'左端を叩いて右へ戻ろう'):'俵の近く！ 相手に向かって押し返そう'):len(foe)>R*.75?'相手が円のふちに！ 続けて押そう':practice&&a.charge<5&&!on(a)?'１秒に３回を目安に叩いて押そう':time>40?'円が縮んでいます。中央を守ろう':time<expiry&&taps>1?notice:'真ん中を１秒に３回くらい叩いて押そう';
+ const active=fx&&time-fx.born<.94,waiting=performance.now()<freeze;
+ if(waiting||ending){bt.disabled=true;bt.classList.remove('lit')}
+ if(active&&!ending&&waiting&&$('cut').classList.contains('bigMove')){bt.textContent=(fx.a===a?'あなた':'相手')+'の必殺技　'+data[fx.i][5].split('・')[0];$('event').textContent=fx.missed?'技が届かなかった！':verbs[fx.i]}
+ else $('event').textContent=ending?'勝負あり！':waiting?'合図が消えたら赤い所を叩こう':advice
+}
+function training(){
+ practice=true;side=0;ai=3;picks=[0,4,1];other=[15,16,17];round=0;score=[0,0];log=[];begin()
+}
+function cut(title,sub,ms=780){
+ freeze=performance.now()+ms;
+ const el=$('cut');el.classList.remove('bigMove');
+ if(title==='ぶつかった！'||title==='俵際！'||ending)zoom(ending&&ending.k>=0?actors[1-ending.k]:{x:(actors[0].x+actors[1].x)/2,y:(actors[0].y+actors[1].y)/2},ending?1.19:1.28,ms);
+ el.style.setProperty('--portrait','url('+art[sub.startsWith('相手の必殺')?ai:side]+')');el.innerHTML='<strong>'+title+'</strong><span>'+sub+'</span>';el.hidden=false;
+ el.animate([{opacity:0,transform:'translateX(-20%) skewY(-4deg)'},{opacity:1,transform:'skewY(-4deg)'}],{duration:120})
+}
+function decision(winner){ending={k:winner};const loser=actors[1-winner];
+ if(loser&&loser.tilt>=100)fall=1-winner;
+ cut(winner<0?'取り直し':fall>=0?'転倒！':len(loser)>=R?'押し出し！':'中央判定',winner<0?'同時に決着':(winner?'相手':'あなた')+'の勝ち　'+nameOf(actors[winner].i),1350);knock(87);}
+function frame(now){
+ if(mode!=='fight')return;
+ let left=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
+ if(now<freeze){if(!ending)paint();hud();
+ if(ending){fallProgress=Math.min(1,(1350-freeze+now)/420);paint()}
+ raf=requestAnimationFrame(frame);return}
+ if(ending){finish(ending.k);return}
+ if(pending!==null){let k=pending;pending=null;decision(k);paint();raf=requestAnimationFrame(frame);return}
+ $('cut').hidden=true;
+ while(left>0){
+ let d=Math.min(left,1/120),winner=step(d);left-=d;
+ if(winner!==null){if(freeze>now&&$('cut').classList.contains('bigMove'))pending=winner;else decision(winner);break}
+ 
+if(freeze>now)break;
+ if(!edge&&actors.some(q=>len(q)>R*.8)){edge=true;cut('俵際！',len(actors[0])>R*.8?'自分がピンチ。中央へ戻ろう':'あとひと押し！ 赤い所を叩こう');break}
+ if(!shrunk&&time>=40){shrunk=true;cut('土俵が縮む！','中央に近いほど有利');break}
+ }
+ paint();hud();raf=requestAnimationFrame(frame)
+}
+function idle(now){if(mode!=='home')return;time=now/1000;actors.forEach((a,i)=>a.jump=Math.max(0,Math.sin(time*4+i*2))**5);paint();raf=requestAnimationFrame(idle)}
+function pause(){if(cinema||mode!=='fight')return;mode='pause';cancelAnimationFrame(raf);
+ modal.innerHTML=banner(side,'休止中')+`<p>${plays[picks[round]]}</p><p>必殺技　${data[picks[round]][5]}</p><p>赤い所の真ん中で前進。左を叩くと右へ、右なら左へ。指を離すと体力と傾きが回復します。</p><p>40秒から土俵が縮み、75秒で中央に近い方が勝ち。</p><button class="full blue" onclick="modal.close()">続ける</button><button class="full" onclick="mode='home';modal.close();home()">終了してタイトルへ</button>`;modal.showModal()}
+modal.onclose=()=>{if(mode==='pause'){mode='fight';last=performance.now();raf=requestAnimationFrame(frame)}};
+document.onvisibilitychange=()=>{if(document.hidden)pause()};
+function finish(k){
+ mode='end';
+ if(practice){page(banner(0,'稽古場')+`<div class="result"><span class="seal">稽古終了</span><h2>${k===0?'お見事！':'もう一度挑戦しよう'}</h2><p>${taps}回叩きました。</p></div><div class="card">${fall>=0?'傾きがいっぱいになると転倒。連打の合間に指を離そう。':time>=40?'40秒から俵が縮みます。早めに中央へ。':'俵の外に出た力士の負け。左右を叩き分けて進む方向を調整しよう。'}</div><p>本番は相手も叩きます。必殺技は基本30秒で使えます。</p><button class="full red" onclick="practice=false;selectHouse()">三番勝負へ</button><button class="full" onclick="training()">もう一度稽古</button><button class="full" onclick="home()">タイトルへ</button>`);return}
+ const tie=k===-1,loser=actors[1-k],pt=round===2?2:1;
+ if(!tie){score[k]+=pt;const why=loser.tilt>=100?'転倒':len(loser)>=R?'押し出し':'中央判定';log.push(roles[round]+'　'+nameOf(actors[k].i)+'（'+(k?'相手':'自分')+'） '+why+'　＋'+pt);round++}
+ const done=round===4||round===3&&score[0]!==score[1];
+ page(banner(tie?5:(done?score[0]>score[1]:k===0)?side:ai,tie?'取り直し':houses[(done?score[0]>score[1]:k===0)?side:ai][0]+'部屋')+`<div class="result"><span class="seal">${tie?'同時決着':done?'団体戦 結果':'勝負あり'}</span><h2>${tie?'取り直し':done?(score[0]>score[1]?'あなたの優勝！':'相手の勝利'):k?'相手の白星':'あなたの白星'}</h2><strong>${score.join(' − ')}</strong><p>あなた　／　相手</p><p>${tie?'同時に決着したので同じ２人で再戦します。':done?'団体戦の最終得点です。':round===3?'同点！ 控えの１人ずつで決着をつけます。':round===2?'次の大将戦は２点。２対２なら代表戦です。':'次は２人目の中堅戦。勝つと１点です。'}</p></div>`+ (tie?'':`<p>${nameOf(loser.i)}が${fall>=0?'バランスを崩して転倒。傾きが大きいときは指を離そう。':len(loser)>=R?'俵の外へ出ました。':'時間切れの時点で中央から遠く、判定負け。'}</p>`)+log.map(t=>'<div class="card">'+t+'</div>').join('')+(done?`<button class="full red" onclick="choose(side)">同じ部屋でもう一度</button>`:`<button class="full red" onclick="${tie?'begin()':round===3?'draft()':'match()'}">${tie?'もう一番':round===3?'代表を選ぶ':roles[round]+'戦へ'}</button>`)+`<button class="full" onclick="home()">タイトルへ</button>`)
+}
+home();
+</script></html>
