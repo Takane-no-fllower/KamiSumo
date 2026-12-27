@@ -316,6 +316,35 @@ html.playing body{position:fixed;inset:0;margin:0}
 .recap{display:flex;gap:5px;justify-content:space-evenly;background:#1b3038;color:#fff4d6;padding:9px 3px;margin:5px 0 10px;font-size:12px}
 .recap b{color:#ffd285;font-size:14px}
 @media(max-height:350px) and (orientation:landscape){.playing .battle .bar{min-height:36px}}
+.lesson{padding:16px;text-align:center}
+.lesson h2{font-size:22px}.lesson p{font-size:14px;text-align:left}
+.drums:not([hidden]){display:flex;justify-content:center;gap:16px}
+.drums b{border:3px double #a9783a;border-radius:50%;width:52px;line-height:46px;font-size:21px;background:#fffbdf}
+.drums b.lit{background:#ffcf64;color:#86230d}
+.track{height:12px;background:linear-gradient(90deg,#98714e 38%,#18805d 38%);margin:18px 6px 10px;position:relative}
+.track b{position:absolute;left:0;top:-4px;width:6px;height:20px;background:#ffe264;border:1px solid #754419}
+#lessonNote{min-height:46px;display:grid;place-items:center;font-size:14px}
+#pad{width:100%;height:76px;font-size:22px;background:#ad351e;color:white;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad.green{background:#106445}
+#reward b{color:#9e2918}
+#app .battle #cut.bigMove{position:absolute;inset:50% 3% auto;width:94%;transform:translateY(-50%);padding:0;background:#122934;z-index:8;pointer-events:auto;text-shadow:none;box-shadow:0 0 0 100vmax #0b121a90;max-height:98%;overflow:auto;font-size:15px;line-height:1.55;border:4px double #e6bc71}
+.moveArt{background:linear-gradient(90deg,#0b1b26ec 10%,#14222d99 50%,transparent),var(--portrait) center 36%/cover;padding:16px 12px;text-align:left;text-shadow:1px 2px 3px #000}
+#cut.bigMove .moveArt strong{font-size:clamp(27px,8vw,40px)}
+.effectText{background:#fff1cf;color:#1d3037;font-size:17px;padding:9px}
+.moveTip{padding:10px 12px;color:#fff5db}
+.reading{display:flex;gap:8px;padding:0 12px 10px}.reading button{flex:1;color:#1b2934;padding:5px;font-size:14px}.reading button+button{background:#ab3521;color:white}
+#readTime{display:block;height:5px;background:#f6bc55;transform-origin:left}
+@media(max-height:430px){
+ #app .battle #cut.bigMove{width:76%;left:12%;font-size:13px}
+ .moveArt{padding:5px 14px}.moveTip,.effectText{padding:6px;font-size:14px}
+ .lesson #pad{height:54px}.lesson p{margin:5px 0}.lesson .ribbon{display:none}
+}
+@media(max-height:365px){
+ #app .battle #cut.bigMove{width:90%;left:5%;line-height:1.35}
+ #cut.bigMove .moveArt strong{font-size:24px}
+ .moveTip,.effectText{padding:4px;font-size:14px}
+ .reading{padding-bottom:5px}
+}
 </style><main id="app"></main><dialog id="modal"></dialog>
 <script>
 const art=["assets/hinode.webp", "assets/izumo.webp", "assets/unabara.webp", "assets/forest.webp", "assets/takarabune.webp", "assets/title.webp"];
@@ -363,7 +392,7 @@ function home(){
  page(`<div class="home"><div id="home"><div class="poster"><img src="${art[5]}" alt="赤と藍の紙力士が立ち合いで激突"><div class="mast"><em>五部屋対抗　紙相撲興行</em><h1>カミ相撲</h1></div></div>
  <div class="counter"><p>箱を叩けば、紙の力士が跳ねる。<br>相手を倒すか、円の外に押し出そう。</p>
  <button class="full red" onclick="selectHouse()">三番勝負　部屋を選ぶ　›</button>
- <button class="full blue" onclick="training()">初めての方へ　ひとりで稽古</button>
+ <button class="full blue" onclick="training()">三拍子と切り返しを練習</button>
  <div class="row" style="margin-top:10px"><button onclick="rules()">遊び方</button><button onclick="toggleSound(this)">音　${sound?'入':'切'}</button></div></div></div></div>`);
  if(!opened&&!reduced){opened=true;opening()}
 }
@@ -532,6 +561,7 @@ const chapters=[
 ['行きたい方向の反対側を叩く','右へ寄せたいときは左側、左へ寄せたいときは右側。相手の位置やぶつかる角度でも動きは変わります。'],
 ['三拍子で強押し','中央をトン、トン、トン。１打ずつ約0.3秒あけると３打目の勢いが増し、必殺技が1.2秒早くたまります。速すぎたら一呼吸おこう。'],
 ['突進を切り返す','相手が構えたら指を離し、緑の合図で中央を１回叩くと突進を止めて押し返せます。稽古では相手が突進しません。'],
+['横崩しのチャンス','左右どちらかが緑に光ったら、その側を１回叩こう。相手を横に弾き、傾きが25増えます。'],
 ['指を離すのも一手','緑の体力が減ると押す力が弱くなります。橙の傾きが満タンになると転倒。どちらも少し休むと回復します。'],
 ['長引いたら中央へ','23秒から円が縮みます。46秒で中央に近い方の勝ち。同時に決着すると同じ２人で取り直します。']],
 [['３つの力は５段階','数字が大きいほど、その性質が強い力士です。札の数字は特技や大将の効果が加わる前の値です。'],
@@ -540,7 +570,7 @@ const chapters=[
 ['安定 ｜ 転びにくさ','高いほど連打や衝突で傾きにくくなります。安定が高くても円から出れば負けです。'],
 ['俊敏さと疲れ方','身軽さは重さや横移動の特技で変わります。重さだけで押す力や体力消費は決まりません。速い連打ほど疲れやすくなります。']],
 [['本人の特技は自動','例えば熊乃岳は相手に密着すると重さが35％増します。ボタンを押す必要はありません。'],
-['必殺技は自分で発動','本番は基本12秒、稽古は５秒。三拍子が決まるとさらに早く使えます。画面下の技名が光ったらタップ。演出中は試合が止まります。時間がたまればまた使えます。'],
+['必殺技は自分で発動','本番は基本12秒、稽古は５秒。三拍子が決まるとさらに早く使えます。画面下の技名が光ったらタップ。演出中は試合が止まります。技の説明は「止めて読む」で止まり、「技を見る」で試合に戻れます。'],
 ['届く距離まで近づく','熊手、岩落とし、巻き付きは近距離専用。「もっと近くへ」と出たら、技名が光るまで近づこう。'],
 ['大将の力はチーム全体に','３人目の力士が持つ大将の力は、最初の試合から代表戦まで有効。相手や土俵に効くものもあります。'],
 ['縁は組み合わせ次第','日ノ丸と祭丸を同じチームに入れると、２人の押す力が10％上がります。大黒丸と福ノ海が味方なら２人の体力回復が30％上がり、熊乃岳が大将なら大狸の重さが20％増します。雷ノ富士と武蔵岩、海幸丸と山幸丸がそれぞれ対戦すると、両者の押す力が20％上がります。']],
@@ -585,7 +615,7 @@ function draft(){
  }).join(''));showRoster(rep)
 }
 function match(){
- mode='ready';const i=picks[round],j=other[round];page(navBar('三番勝負',round===3?'picks.pop();draft()':round?'if(confirm(&quot;団体戦を終了してタイトルに戻りますか？&quot;))home()':'draft()')+`<div class="vs"><img src="${art[side]}"><img src="${art[ai]}"></div><div class="result"><span class="seal">${round===3?'代表決定戦':roles[round]+'戦'}</span><h2>あなた ${score[0]} 対 ${score[1]} 相手</h2><p>${round===3?"勝った方が優勝":("この取組に勝つと"+(round===2?2:1)+"点。３点で優勝。")}</p></div>`+[i,j].map((v,k)=>`<div class="card" style="--ink:${k?'#206594':'#b33b25'}"><small>${k?'相手':'あなた'}　${houses[H(v)][0]}部屋</small><h2>${nameOf(v)}</h2><p>${k?'相手の特技　'+data[v][4]:plays[v]}</p><details><summary>必殺技と大将の効果</summary><p>ボタンで発動　${data[v][5]}</p><p>全試合で有効　${data[(k?other:picks)[2]][3]}</p></details>${bond(v,k?i:j,k?other:picks)?'<b class="seal">'+bonus[v]+'</b>':''}</div>`).join('')+`<button class="red full" onclick="begin()">取組開始</button><p class="sub">合図が消えたら、中央を１秒に３回。突進の予告で指を離し、緑で中央をタップ。</p>`)
+ mode='ready';const i=picks[round],j=other[round];page(navBar('三番勝負',round===3?'picks.pop();draft()':round?'if(confirm(&quot;団体戦を終了してタイトルに戻りますか？&quot;))home()':'draft()')+`<div class="vs"><img src="${art[side]}"><img src="${art[ai]}"></div><div class="result"><span class="seal">${round===3?'代表決定戦':roles[round]+'戦'}</span><h2>あなた ${score[0]} 対 ${score[1]} 相手</h2><p>${round===3?"勝った方が優勝":("この取組に勝つと"+(round===2?2:1)+"点。３点で優勝。")}</p></div>`+[i,j].map((v,k)=>`<div class="card" style="--ink:${k?'#206594':'#b33b25'}"><small>${k?'相手':'あなた'}　${houses[H(v)][0]}部屋</small><h2>${nameOf(v)}</h2><p>${k?'相手の特技　'+data[v][4]:plays[v]}</p><details><summary>必殺技と大将の効果</summary><p>ボタンで発動　${data[v][5]}</p><p>全試合で有効　${data[(k?other:picks)[2]][3]}</p></details>${bond(v,k?i:j,k?other:picks)?'<b class="seal">'+bonus[v]+'</b>':''}</div>`).join('')+`<button class="red full" onclick="startBout()">取組開始</button><p class="sub">合図が消えたら、３打目で強押し。白い文字の合図が出たら、緑の場所を１回叩こう。</p>`)
 }
 function bond(i,j,a){return (i===0||i===4)?a.slice(0,3).includes(4-i):i===19?a[2]===15:(i===20||i===21)?a.slice(0,3).includes(41-i):[5,6,13,14].includes(i)&&i+j===(i<10?11:27)}
 function make(i,d){return {i,d,x:0,y:d*64,vx:0,vy:0,tilt:0,energy:100,last:-5,sign:0,charge:0,cd:30,active:0,weak:0,slow:0,fold:0,air:0,bag:0,save:true,jump:0,cap:i,power:1,mass:1,steady:1,regen:1,axis:1,cost:1,combo:0}}
@@ -630,15 +660,18 @@ function tap(a,b,x,y){
  const middle=Math.abs(x)<65;
  const lateral=user?(middle?0:-Math.sign(x)*(.38+.42*Math.abs(x)/200)):Math.max(-1,Math.min(1,(a.x-x)/150));
  if(user){
-  const rhythm=dt>=.235&&dt<=.49;
+  const rhythm=inBeat(dt);
+  if(openingSide&&!middle&&sign===openingSide){
+   sideWins++;b.tilt+=25;b.vx-=openingSide*95;openingSide=0;flash='横崩し！　敵の傾き＋25';until=time+1.4;knock(370)
+  }
   beats=rhythm?beats+1:1;
   if(beats===3){
    beats=0;bursts++;p*=1.65;a.charge=Math.min(a.cd,a.charge+1.2);
-   flash='三拍子！　強押し';until=time+.52;knock(330);
+   lastBeat=time;if(!wind&&!openingSide&&(until<=time||flash.startsWith('強押し'))){flash='強押し！　技まで −1.2秒';until=time+.85;}knock(330);
   }
   if(wind>time&&wind-time<.79&&dt>.66&&middle){
    wind=0;braced=false;counters++;p*=2.1;b.vy-=135;b.tilt+=20;cpuAt=time+.85;
-   flash='切り返し！';until=time+.9;knock(390)
+   flash='切り返し！　敵の傾き＋20';until=time+1.35;knock(390)
   }
  }else if(easy)p*=1.03;
 
@@ -685,20 +718,24 @@ knock(460);say(nameOf(i)+'「'+data[i][5].split('・')[0]+'」'+(missed?' 距離
 function step(dt){
  time+=dt;const [a,b]=actors,dist=gap(a,b);
  R=Math.max(48,155*(1+actors.reduce((v,q)=>v+(q.cap===7?-.08:q.cap===10?.08:0),0))-Math.max(0,time-23)*5);
- if(!practice&&time>=nextRush&&dist<100){
-  nextRush=time+(easy?7:5);wind=time+1.55;braced=false;cpuAt=wind+.32;
+ if(openingSide&&time>=openingEnd)openingSide=0;
+ if(!practice&&!wind&&!openingSide&&time>=nextSide&&nextRush-time>2.35&&dist<126&&time>=skillEnd&&(time>=until||flash.startsWith('強押し'))){
+  openingSide=b.x>a.x?-1:1;openingEnd=time+2.3;nextSide=time+7;until=0
+ }
+ if(!practice&&!openingSide&&time>=nextRush&&dist<100&&time>=skillEnd&&(time>=until||flash.startsWith('強押し'))){
+  until=0;nextRush=time+(easy?8:6.5);wind=time+1.55;braced=false;cpuAt=wind+.32;
  }
  if(wind){
   braced=time-a.last>.66;
   if(time>=wind){
    wind=0;a.vy+=easy?84:132;a.tilt+=easy?8:15;
-   flash='相手の突進！';until=time+.65
+   flash='相手の突進！　次は緑で反撃';until=time+.65
   }
  }
  if(time>=cpuAt){
   const dx=b.x-a.x;
   if(b.tilt<67&&b.energy>14)tap(b,a,Math.max(-180,Math.min(180,b.x+dx*1.45+(Math.random()-.5)*(easy?160:90))),-100);
-  if(dist<110&&time>b.cd+1&&b.charge>=b.cd&&time>=until){special(b,a);cpuAt=time+.35;return null}
+  if(dist<110&&time>b.cd+1&&b.charge>=b.cd&&!openingSide&&time>=skillEnd&&(time>=until||flash.startsWith('強押し'))){special(b,a);cpuAt=time+.35;return null}
   cpuAt=time+(easy?.335:.24)+Math.random()*(easy?.19:.13)
  }
  for(const q of actors){
@@ -820,17 +857,35 @@ function paint(){
  }
  if(actors.some(a=>a.i===7&&on(a)))poly([[8,221],[201,202],[393,221],[201,242]],'#996936');
  rect(10,220,380,2,'#af412688');
- if(performance.now()>=freeze){
- const hot=wind&&braced&&wind-time<=.79;
- const count=time-actors[0].last>.49?0:beats;
- const msg=wind?(hot?'今だ！':'構え…'):until>time?flash:'三拍子';
- const tone=wind?(hot?'#10654b':'#ab2817'):until>time?'#932310':'#192f3c';
- rect(12,63,130,30,tone);label(msg,77,84,'#fff6ce',msg.length>7?13:16);
- if(!wind&&time>=until){for(let k=0;k<3;k++)oval(45+32*k,107,9,9,k<count?'#be3622':'#ddbf89')}
- if(wind){rect(15,96,124*(wind-time)/1.55,6,tone)}
-}
- for(let j=0;j<3;j++){let x=8+129*j;rect(x,359,126,40,j===1&&wind&&braced&&wind-time<=.79?'#10654b':red);
- if(j===1&&(!taps||wind&&braced&&wind-time<=.79)&&!ending&&performance.now()>=freeze){c.strokeStyle='#ffe693';c.lineWidth=4+2*Math.sin(time*9);c.strokeRect(x+3,362,120,34);c.lineWidth=1;label('▼',200,350+Math.sin(time*8)*4,'#992414',20)}if(performance.now()>=freeze)label(['↗ 右へ','↑ 叩く','↖ 左へ'][j],x+63,385,'#fff9df',17)}
+ if(performance.now()>=freeze&&!ending){
+ const elapsed=time-actors[0].last,n=elapsed>.55?0:beats,green=n&&inBeat(elapsed),counter=wind&&braced&&wind-time<=.79;
+ const success=time<lastBeat+.65&&lastBeat>0;
+ const deep='#172e39',gold='#ffda78',jade='#087050';
+ if(wind||openingSide){
+ const ready=counter||openingSide;
+ rect(22,303,356,48,openingSide?'#7e3614':ready?jade:'#9d3020');
+ label(openingSide?(openingSide<0?'左を１回！':'右を１回！')+'　横から崩す':cue(),200,331,'#fff7d8',17);
+ rect(22,345,356*Math.min(1,(openingSide?openingEnd-time:wind-time)/(openingSide?2.3:1.55)),6,gold)
+ }else{
+ rect(52,303,296,48,deep);
+ label(success?'強押し！':'三拍子',103,331,success?gold:'#ffefd5',17);
+ for(let j=0;j<3;j++){
+  const x=180+j*50,done=n>j||success&&!n;
+  oval(x,323,16,16,done?gold:green&&j===n?jade:'#476273');
+  label(String(j+1),x,329,done?deep:'white',17)
+ }
+ if(n){
+ rect(58,342,284,6,'#9a6842');rect(166,342,176,6,'#4fc493');rect(58+279*elapsed/.55,339,5,12,'white')
+ }
+ }
+ for(let j=0;j<3;j++){
+ const x=8+129*j,hot=openingSide?j===1+openingSide:j===1&&(wind?counter:green);
+ rect(x,359,126,40,hot?jade:red);
+ if(hot||(!taps&&j===1)){c.strokeStyle=gold;c.lineWidth=4;c.strokeRect(x+2,361,122,36);c.lineWidth=1}
+ label(hot?(openingSide?'ここ！':counter?'切り返す':(n+1)+'打目！'):['↗ 右へ',wind?'待つ':'↑ 叩く','↖ 左へ'][j],x+63,385,'#fff9df',17)
+ }
+ if(!wind&&!openingSide&&time<until){rect(70,63,260,32,'#172e39');label(flash,200,86,gold,17)}
+ }
  waves=waves.filter(w=>time-w.t<.42);
  for(const w of waves){let n=(time-w.t)/.42;c.globalAlpha=1-n;c.beginPath();c.ellipse(200+w.x,221+w.y*.73,5+n*67,4+n*43,0,0,pi*2);c.strokeStyle=w.d>0?'white':blue;c.lineWidth=4;c.stroke();if(w.d>0)label('トン',Math.max(25,Math.min(375,200+w.x)),209+w.y*.73-35*n,red,20);c.globalAlpha=1}
  }
@@ -840,7 +895,12 @@ function paint(){
  doll(q,offset);
  if(!home){let x=Math.max(27,Math.min(373,200+q.x+offset)),y=221+.73*q.y+(q.d>0?9:-119);rect(x-24,y,48,18,q.d>0?red:blue);label(q.d>0?'あなた':'相手',x,y+14,'white',12)}
  }
- if(!home)effects();if(!home&&time-impact<.26){c.save();c.translate(200+(actors[0].x+actors[1].x)/2,180+(actors[0].y+actors[1].y)*.365);for(let i=0;i<12;i++){c.rotate(pi/6);poly([[-4,10],[0,32+i%3*8],[4,10]],'#fffbad')}c.restore()}
+ if(!home)effects();
+ if(!home&&lastBeat&&time-lastBeat<.58&&!reduced){
+  const u=(time-lastBeat)/.58,q=actors[0];c.save();c.globalAlpha=1-u;
+  c.translate(200+q.x,180+.73*q.y);
+  for(let j=0;j<14;j++){c.rotate(pi/7);poly([[-3,40+22*u],[0,63+37*u],[4,40+22*u]],j%2?'#ffce52':'#fffbe0')}c.restore()
+ }if(!home&&time-impact<.26){c.save();c.translate(200+(actors[0].x+actors[1].x)/2,180+(actors[0].y+actors[1].y)*.365);for(let i=0;i<12;i++){c.rotate(pi/6);poly([[-4,10],[0,32+i%3*8],[4,10]],'#fffbad')}c.restore()}
  c.restore()
 }
 function entrance(){
@@ -854,20 +914,103 @@ function entrance(){
  layer.lastChild.onclick=go;setTimeout(go,reduced?50:2300)
 }
 const verbs=['押す力を強化','踏ん張る','横へ跳ぶ','相手を弱める','体勢を立て直す','一直線に突進','揺さぶる','両者を弾く','引き寄せる','斜めに突進','波で押し出す','巨大化','動きを鈍らせる','網で引き寄せる','押し返す','横へ投げる','分身','中央へ跳ぶ','足を崩す','両者を揺らす','釣り上げる','巨大化','転倒を防ぐ構え','連続で揺らす','衝撃を返す'];
-function spotlight(a,b,missed){
- const i=a.i,txt=data[i][5].split('・'),mine=a===actors[0];
- fx={a,b,i,born:time,missed};
- cut(txt[0],missed?'距離が遠くて届かなかった':txt.slice(1).join('・'),1520);
- const el=$('cut');el.classList.add('bigMove');el.style.setProperty('--portrait','url('+art[H(i)]+')');el.style.setProperty('--tone',palette[H(i)]);
- el.insertAdjacentHTML('afterbegin','<b>'+(mine?'あなた':'相手')+'・'+nameOf(i)+'　必殺技</b>');el.insertAdjacentHTML('beforeend','<em>'+verbs[i]+'</em>');
- if(!reduced){
- el.animate([{transform:'translateX(90%) rotate(-5deg)'},{transform:'translateX(-2%) rotate(-3deg)',offset:.14},{transform:'rotate(-3deg)',offset:.91},{opacity:0,transform:'translateX(-40%)'}],{duration:1490});
-
+let learned=false,lessonFrame=0,lessonStart=0,lessonLast=0,lessonCount=0,lessonMode=0;
+const inBeat=dt=>dt>=.21&&dt<=.55;
+function startBout(){
+ if(!learned||practice)lesson();else begin()
+}
+function lesson(){
+ cancelAnimationFrame(lessonFrame);
+ lessonMode=lessonCount=lessonLast=0;
+ modal.className='lesson';
+ modal.innerHTML=`<div class="ribbon">土俵入りの前に</div><h2>三拍子を打ってみよう</h2>
+ <p>下の赤い箱を、一定のリズムで３回叩こう。１秒に３回が目安です。</p>
+ <div class="drums"><b>１</b><b>２</b><b>３</b></div>
+ <div class="track"><i></i><b></b></div><div id="lessonNote">まず１回。次は金色の線が緑に入ったら！</div>
+ <button id="pad">トン！</button>
+ <p id="reward">３打目は押す勢いが<b>1.65倍</b>になり、必殺技が<b>1.2秒</b>早くたまります。</p>
+ <button class="full blue" id="proceed" onclick="leaveLesson()">練習をとばす　›</button>`;
+ modal.showModal();modal.scrollTop=0;
+ const pad=$('pad'),note=$('lessonNote'),drums=[...modal.querySelectorAll('.drums b')],line=modal.querySelector('.track b');
+ function hint(txt){if(note.textContent!==txt)note.textContent=txt}
+ function tick(){
+  if(!modal.open||!modal.classList.contains('lesson'))return;
+  const dt=(performance.now()-lessonLast)/1000;
+  if(lessonMode===0&&lessonCount){
+   line.style.left=Math.min(100,dt/.55*100)+'%';
+   pad.classList.toggle('green',inBeat(dt));
+   if(dt>.55){lessonCount=0;drums.forEach(d=>d.className='');hint('少し遅かった。１打目から、もう一度！');line.style.left='0'}
+   else if(inBeat(dt))hint('今！　'+(lessonCount+1)+'打目を叩こう');
+  }else if(lessonMode===1){
+   const go=performance.now()-lessonStart>=950;
+   pad.classList.toggle('green',go);pad.textContent=go?'今だ！　中央を１回':'突進の予告　手を止める';
+   hint(go?'緑に変わった！　１回だけ叩こう':'まだ叩かず、緑になるまで待とう');
+  }
+  lessonFrame=requestAnimationFrame(tick)
  }
+ function strike(){
+  if(lessonMode===2)return;
+  const t=performance.now();
+  if(lessonMode===1){
+   if(t-lessonStart<950){lessonStart=t;return}
+   lessonMode=2;hint('切り返し成功！　相手を押し返した！');pad.textContent='お見事！';$('proceed').textContent=practice?'稽古を始める':'取組を始める';return
+  }
+  const dt=(t-lessonLast)/1000;
+  lessonCount=lessonCount&&inBeat(dt)?lessonCount+1:1;
+  lessonLast=t;knock(140+lessonCount*70);pad.classList.remove('green');
+  drums.forEach((d,i)=>d.className=i<lessonCount?'lit':'');
+  hint(dt<.235?'少し速い！　この１打からやり直そう':'次は緑で叩こう');
+  if(lessonCount===3){
+   lessonMode=2;line.style.left='100%';pad.textContent='三拍子、成功！';pad.classList.add('green');
+   hint('強押し！　必殺技も1.2秒短縮');$('proceed').textContent='次へ　切り返しを試す';
+   $('proceed').onclick=()=>{
+    lessonMode=1;lessonStart=performance.now();modal.querySelector('.drums').hidden=true;modal.querySelector('.track').hidden=true;
+    modal.querySelector('h2').textContent='突進を切り返そう';
+    modal.querySelector('p').textContent='相手が突進を構えたら指を離し、緑に変わったら中央を１回叩こう。';
+    $('reward').textContent='本番では中央が緑なら切り返し。左右のどちらかが緑なら、光った側を叩いて横から崩そう。';
+    $('proceed').onclick=leaveLesson;$('proceed').textContent='とばして始める'
+   }
+  }
+ }
+ pad.onpointerdown=e=>{e.preventDefault();strike()};
+ pad.onclick=e=>{if(e.detail===0&&e.pointerType!=='touch')strike()};
+ tick()
+}
+function leaveLesson(){learned=true;cancelAnimationFrame(lessonFrame);modal.className='';modal.close();begin()}
+const tips=[
+'今が攻め時。中央を三拍子で叩こう。','重い間は前に出にくい。中央で耐えよう。','着地を見てから相手に向き直ろう。','相手の押しが弱い間に前へ出よう。','体勢が戻ったら、また三拍子。','正面を外すと場外へ。突進後は一度止まろう。','相手の傾きが大きければ、もうひと押し。','二人とも外へ動く。円の中央へ戻ろう。','引き寄せた瞬間を狙って押し込もう。','すれ違ったら中央を叩いて追いかけよう。','波で離れた相手を中央で追いかけよう。','重くなる分、転びやすい。傾きに注意。','動きが鈍った相手に近づこう。','引き寄せた相手を、逃がさず押そう。','自分だけが止まる。押し返したら追おう。','横に飛んだ相手を中央で追おう。','分身も近くで押す。離れないように。','着地したら相手の位置を確認しよう。','相手が傾きやすい間にぶつかろう。','自分も傾く。危なければ一度休もう。','相手が着地したら押し込もう。','動きが鈍る分、どっしり構えよう。','衝突の揺れに強い今、正面から攻めよう。','自分も揺れる。傾きが大きければ休もう。','押し飛ばした相手に追いつこう。'
+];
+const against=[
+'相手の押しが強くなる。横へかわそう。','今は相手が重い。無理に押さず体力を回復。','相手の着地を見て中央で追おう。','自分の押す力が半分。切り返しを狙おう。','相手が立て直した。こちらも傾きを確認。','突進に注意。左右の端で横へ逃げよう。','自分の傾きを確認。危なければ休もう。','円の外へ弾かれる。中央を守ろう。','引き寄せられる。傾いていたら一度休もう。','すれ違ったら中央で追いかけよう。','波で押される。中央を叩いて踏みとどまろう。','相手は重いが傾きやすい。正面で揺らそう。','動きが鈍る。連打せず、三拍子を狙おう。','引き寄せられる。接触に備えよう。','押し返される。円の端に注意。','横へ飛ばされる。飛んだ側を叩いて戻ろう。','分身の間にいる本体を狙おう。','相手が中央に着地してから押そう。','衝突で傾きやすい。こまめに休もう。','両者が揺れる。自分の傾きを確認しよう。','浮いている間はぶつからない。着地を待とう。','相手は重くなる。横へかわそう。','相手は転びにくい。円の外を狙おう。','揺れが続く。指を離して傾きを戻そう。','ためた衝撃が来る。中央を叩いて戻ろう。'
+];
+let hold=false,cutStart=0,restMs=0,skillReport='',skillEnd=0,openingSide=0,openingEnd=0,nextSide=0,sideWins=0,lastBeat=0;
+function holdSkill(){
+ if(!hold&&performance.now()>=freeze)return;
+ if(hold){freeze=performance.now()+restMs;hold=false}
+ else{restMs=freeze-performance.now();freeze=Infinity;hold=true}
+ $('holdSkill').textContent=hold?'自動再開に戻す':'止めて読む'
+}
+function resumeSkill(){
+ if(performance.now()-cutStart<650)return;
+ hold=false;freeze=performance.now();last=freeze
+}
+function spotlight(a,b,missed){
+ const i=a.i,txt=data[i][5].split('・'),mine=a===actors[0],who=mine?'あなた':'相手';
+ fx={a,b,i,born:time,missed};hold=false;cutStart=performance.now();
+ const desc=missed?'距離が遠くて届かなかった':txt.slice(1).join('・');
+ skillReport=who+'の「'+txt[0]+'」　'+desc.replace(/[0-9０-９]+秒間、?/g,'');
+ skillEnd=time+([1,23].includes(i)?4:i===11?6:i===21?7:i===13?3:[0,3,12,16,18,22].includes(i)?5:2);
+ freeze=cutStart+5200;until=0;
+ const el=$('cut');document.querySelector('.battle').append(el);el.classList.add('bigMove');el.hidden=false;
+ el.style.setProperty('--portrait','url('+art[H(i)]+')');el.style.setProperty('--tone',palette[H(i)]);
+ el.innerHTML=`<div class="moveArt"><b>${who}・${nameOf(i)}の必殺技</b><strong>${txt[0]}</strong></div>
+ <div class="effectText">${desc}</div><div class="moveTip">${missed?'次はもっと近くで使おう。':(mine?tips:against)[i]}</div>
+ <div class="reading"><button id="holdSkill" onclick="holdSkill()">止めて読む</button><button onclick="resumeSkill()">技を見る　›</button></div><i id="readTime"></i>`;
+ if(!reduced)el.animate([{opacity:.3,transform:'translateY(-44%)'},{opacity:1,transform:'translateY(-50%)'}],{duration:260})
 }
 function effects(){
  if(!fx||fx.missed||performance.now()<freeze)return;
- const {a,b,i}=fx,t=(time-fx.born)/.96;if(t>=1)return;
+ const {a,b,i}=fx,t=(time-fx.born)/1.85;if(t>=1)return;
  const x=200+a.x,y=181+.73*a.y,X=200+b.x,Y=181+.73*b.y,k=palette[H(i)];
  c.save();c.globalAlpha=Math.min(1,(1-t)*2);c.strokeStyle=k;c.lineWidth=4;
  if([8,13,18,20].includes(i)){
@@ -888,7 +1031,7 @@ function effects(){
 
 function begin(){
  fx=null;pending=null;freeze=0;
- init();first=true;edge=shrunk=false;fall=-1;impact=-5;ending=null;fallProgress=taps=0;mode='fight';if(practice){actors[0].cd=5;cpuAt=Infinity}page(`<div class="battle"><div class="bar"><button onclick="pause()">休止</button><b>${practice?'練習':roles[round]+'　自分 '+score[0]+' − '+score[1]+' 相手'}　<span id="timer"></span></b><button onclick="toggleSound(this)">音 ${sound?'入':'切'}</button></div><div id="foe" style="--portrait:url(${art[ai]})"></div><div class="mat"><div class="stage"><canvas id="arena" width="800" height="840"></canvas><div id="cut" hidden></div></div></div><div id="me" style="--portrait:url(${art[side]})"></div><p id="event"></p><button class="full" id="special" onclick="use()">必殺技</button><p id="hint">${data[actors[0].i][5]}<br>傾きが満タンで転倒。指を離すと回復。</p>${practice?'<button onclick="practice=false;selectHouse()">稽古を終えて部屋を選ぶ</button>':''}</div>`);
+ skillEnd=sideWins=openingSide=lastBeat=0;nextSide=2.1;hold=false;init();first=true;edge=shrunk=false;fall=-1;impact=-5;ending=null;fallProgress=taps=0;mode='fight';if(practice){actors[0].cd=5;cpuAt=Infinity}page(`<div class="battle"><div class="bar"><button onclick="pause()">休止</button><b>${practice?'練習':roles[round]+'　自分 '+score[0]+' − '+score[1]+' 相手'}　<span id="timer"></span></b><button onclick="toggleSound(this)">音 ${sound?'入':'切'}</button></div><div id="foe" style="--portrait:url(${art[ai]})"></div><div class="mat"><div class="stage"><canvas id="arena" width="800" height="840"></canvas><div id="cut" hidden></div></div></div><div id="me" style="--portrait:url(${art[side]})"></div><p id="event"></p><button class="full" id="special" onclick="use()">必殺技</button><p id="hint">${data[actors[0].i][5]}<br>傾きが満タンで転倒。指を離すと回復。</p>${practice?'<button onclick="practice=false;selectHouse()">稽古を終えて部屋を選ぶ</button>':''}</div>`);
  board('arena');
  const mat=cv.closest('.mat');
  for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturechange','contextmenu']){
@@ -923,28 +1066,32 @@ function hud(){
  bt.style.setProperty('--pct',Math.floor(100*a.charge/a.cd)+'%');
  let actionText='必殺技「'+data[a.i][5].split('・')[0]+'」'+(ready?(close?'　もっと近くへ':'　押して発動'):'　あと '+Math.ceil(a.cd-a.charge)+' 秒');
  writeLabel($('timer'),Math.floor(time)+'秒');
- const advice=a.tilt>65?'転びそう！ 指を離して傾きを戻そう':a.energy<25?'押す力が低下。指を離して体力を回復':time<expiry&&notice.startsWith('手前の半分')?'上側は相手の陣地。赤い所を叩こう':!taps?'中央の赤い所を１秒に３回タップ':ready&&close?'技が届くまで、真ん中を叩いて近づこう':practice&&taps<3?'同じ所をあと'+(3-taps)+'回。力士が前に進むよ':ready?'下の必殺技ボタンを押すと発動！':len(a)>R*.78?(Math.abs(a.x)>R*.45?(a.x>0?'右端を叩いて左へ戻ろう':'左端を叩いて右へ戻ろう'):'俵の近く！ 相手に向かって押し返そう'):len(foe)>R*.75?'相手が円のふちに！ 続けて押そう':practice&&a.charge<5&&!on(a)?'１秒に３回を目安に叩いて押そう':time>23?'円が縮んでいます。中央を守ろう':time<expiry&&taps>1?notice:'真ん中を１秒に３回くらい叩いて押そう';
- const active=fx&&time-fx.born<.94,waiting=performance.now()<freeze;
- const locked=!ready||close||waiting||!!ending||cinema;
+ const advice=a.tilt>65?'転びそう！ 指を離して傾きを戻そう':a.energy<25?'押す力が低下。指を離して体力を回復':time<expiry&&notice.startsWith('手前の半分')?'上側は相手の陣地。赤い所を叩こう':!taps?'中央の赤い所を１秒に３回タップ':ready&&close?'技が届くまで、真ん中を叩いて近づこう':practice&&taps<3?'同じ所をあと'+(3-taps)+'回。力士が前に進むよ':ready?'下の必殺技ボタンを押すと発動！':len(a)>R*.78?(Math.abs(a.x)>R*.45?(a.x>0?'右端を叩いて左へ戻ろう':'左端を叩いて右へ戻ろう'):'俵の近く！ 相手に向かって押し返そう'):len(foe)>R*.75?'相手が円のふちに！ 続けて押そう':practice&&a.charge<5&&!on(a)?'次の緑で２打目、３打目は強押し！':time>23?'円が縮んでいます。中央を守ろう':time<expiry&&taps>1?notice:'真ん中を１秒に３回くらい叩いて押そう';
+ const active=fx&&time-fx.born<1.85,waiting=performance.now()<freeze;
+ const resolving=!!fx&&time-fx.born<1.85;
+ const locked=!ready||close||waiting||!!ending||cinema||!!wind||!!openingSide||resolving;
+ if(ready&&!close&&(wind||openingSide||resolving))actionText='必殺技は合図のあとに使えます';
  if(bt.disabled!==locked)bt.disabled=locked;
  bt.classList.toggle('lit',!locked);let statusText;
- if(active&&!ending&&waiting&&$('cut').classList.contains('bigMove')){actionText=(fx.a===a?'あなた':'相手')+'の必殺技　'+data[fx.i][5].split('・')[0];statusText=fx.missed?'技が届かなかった！':verbs[fx.i]}
+ if(active&&!ending&&waiting&&$('cut').classList.contains('bigMove')){actionText=(fx.a===a?'あなた':'相手')+'の必殺技　'+data[fx.i][5].split('・')[0];statusText=hold?'説明を停止中':'技の説明中・試合は止まっています'}
  else statusText=ending?'勝負あり！':waiting?'合図が消えたら赤い所を叩こう':advice;
  const event=$('event');
  event.dataset.state=waiting?'':wind?(braced&&wind-time<=.79?'go':'wait'):until>time?'hit':'';
  if(!waiting&&!ending){
   if(wind)statusText=cue();
+  else if(openingSide)statusText=(openingSide<0?'左':'右')+'の緑を１回叩くと、相手の傾き＋25';
+  else if(time<skillEnd)statusText=skillReport+(skillEnd-fx.born>2?'　残り'+Math.ceil(skillEnd-time)+'秒':'');
   else if(time<until)statusText=flash;
-  else if(taps&&a.tilt<65&&a.energy>=25&&!ready&&time<23&&time-a.last<.49)statusText=a.combo>=2?'少しゆっくり。１秒に３回が目安':'トン、トン、トンで３打目が強くなる';
+  else if(taps&&a.tilt<65&&a.energy>=25&&!ready&&time<23&&time-a.last<.55)statusText=a.combo>=2?'少しゆっくり。１秒に３回が目安':'トン、トン、トンで３打目が強くなる';
  }
  writeLabel(bt,actionText);writeLabel(event,statusText)
 }
 function training(){
- practice=true;side=0;ai=3;picks=[0,4,1];other=[15,16,17];round=0;score=[0,0];log=[];begin()
+ practice=true;side=0;ai=3;picks=[0,4,1];other=[15,16,17];round=0;score=[0,0];log=[];startBout()
 }
 function cut(title,sub,ms=780){
  freeze=performance.now()+ms;
- const el=$('cut');el.classList.remove('bigMove');
+ const el=$('cut');document.querySelector('.stage').append(el);el.classList.remove('bigMove');
  el.style.setProperty('--portrait','url('+art[sub.startsWith('相手の必殺')?ai:side]+')');el.innerHTML='<strong>'+title+'</strong><span>'+sub+'</span>';el.hidden=false;
  el.animate([{opacity:0,transform:'translateX(-20%) skewY(-4deg)'},{opacity:1,transform:'skewY(-4deg)'}],{duration:120})
 }
@@ -954,29 +1101,32 @@ function decision(winner){ending={k:winner};const loser=actors[1-winner];
 function frame(now){
  if(mode!=='fight')return;
  let left=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
- if(now<freeze){if(!ending)paint();hud();
+ if(now<freeze){
+ if($('cut').classList.contains('bigMove'))$('readTime').style.transform='scaleX('+Math.min(1,(hold?restMs:freeze-now)/5200)+')';
+ if(!ending)paint();hud();
  if(ending){fallProgress=Math.min(1,(1350-freeze+now)/420);paint()}
  raf=requestAnimationFrame(frame);return}
  if(ending){finish(ending.k);return}
  if(pending!==null){let k=pending;pending=null;decision(k);paint();raf=requestAnimationFrame(frame);return}
+ if(!$('cut').hidden&&$('cut').classList.contains('bigMove')){beats=0;lastBeat=0;left=0}
  $('cut').hidden=true;
  while(left>0){
  let d=Math.min(left,1/120),winner=step(d);left-=d;
  if(winner!==null){if(freeze>now&&$('cut').classList.contains('bigMove'))pending=winner;else decision(winner);break}
  
 if(freeze>now)break;
- if(!wind&&time>=until&&!edge&&actors.some(q=>len(q)>R*.8)){edge=true;cut('俵際！',len(actors[0])>R*.8?'自分がピンチ。中央へ戻ろう':'あとひと押し！ 赤い所を叩こう');break}
- if(!wind&&time>=until&&!shrunk&&time>=23){shrunk=true;cut('土俵が縮む！','中央に近いほど有利');break}
+ if(!wind&&!openingSide&&time>=skillEnd&&(time>=until||flash.startsWith('強押し'))&&!edge&&actors.some(q=>len(q)>R*.8)){edge=true;cut('俵際！',len(actors[0])>R*.8?'自分がピンチ。中央へ戻ろう':'あとひと押し！ 赤い所を叩こう');break}
+ if(!wind&&!openingSide&&time>=skillEnd&&(time>=until||flash.startsWith('強押し'))&&!shrunk&&time>=23){shrunk=true;cut('土俵が縮む！','中央に近いほど有利');break}
  }
  paint();hud();raf=requestAnimationFrame(frame)
 }
 function idle(now){if(mode!=='home')return;time=now/1000;actors.forEach((a,i)=>a.jump=Math.max(0,Math.sin(time*4+i*2))**5);paint();raf=requestAnimationFrame(idle)}
-function pause(){if(cinema||mode!=='fight')return;mode='pause';cancelAnimationFrame(raf);
+let pauseAt=0;function pause(){if(cinema||mode!=='fight')return;pauseAt=performance.now();mode='pause';cancelAnimationFrame(raf);
  modal.innerHTML=banner(side,'休止中')+`<p>${plays[picks[round]]}</p><p>必殺技　${data[picks[round]][5]}</p><p>赤い所の真ん中で相手を追います。左を叩くと右へ、右なら左へ。指を離すと体力と傾きが回復します。</p><p>１秒に３回のリズムで３打目が強くなります。突進の予告で指を離し、緑で中央を叩くと切り返せます。</p><p>23秒から土俵が縮み、46秒で中央に近い方が勝ち。</p><button class="full blue" onclick="modal.close()">続ける</button><button class="full" onclick="mode='home';modal.close();home()">終了してタイトルへ</button>`;modal.showModal()}
-modal.onclose=()=>{if(mode==='pause'){mode='fight';last=performance.now();raf=requestAnimationFrame(frame)}};
+modal.onclose=()=>{if(modal.classList.contains('lesson')){modal.className='';cancelAnimationFrame(lessonFrame);if(practice)home()}if(mode==='pause'){if(freeze>pauseAt&&isFinite(freeze))freeze+=performance.now()-pauseAt;mode='fight';last=performance.now();raf=requestAnimationFrame(frame)}};
 document.onvisibilitychange=()=>{if(document.hidden)pause()};
 function recap(){
- return `<div class="recap"><span>取組時間 <b>${Math.floor(time)}秒</b></span><span>強押し <b>${bursts}回</b></span>${practice?'':'<span>切り返し <b>'+counters+'回</b></span>'}</div>`
+ return `<div class="recap"><span>取組時間 <b>${Math.floor(time)}秒</b></span><span>強押し <b>${bursts}回</b></span>${practice?'':'<span>切り返し <b>'+counters+'回</b></span><span>横崩し <b>'+sideWins+'回</b></span>'}</div>`
 }
 function finish(k){
  mode='end';
