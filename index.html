@@ -170,6 +170,137 @@ dialog section{padding-top:14px;border-bottom:1px solid #b39259}dialog section h
 .world{position:absolute;transform-origin:0 0}
 .rig{filter:drop-shadow(0 4px 5px #351d153d)}
 .mast{z-index:2}
+/* Keep the arena stable as mobile browser controls and orientation change. */
+:root{--top:max(6px,env(safe-area-inset-top));--bottom:max(8px,env(safe-area-inset-bottom));--left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0}
+button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{min-height:44px}
+dialog{max-height:calc(100dvh - var(--top) - var(--bottom) - 12px);overscroll-behavior:contain}
+.roll{overscroll-behavior-x:contain;scroll-padding-inline:max(24px,8%)}
+.roll>*{scroll-snap-stop:normal}
+.roster .card{min-width:0}
+main[data-view=home]{padding:0}
+.home{margin:0}
+#home{display:flex;flex-direction:column;height:100dvh;min-height:calc(480px + var(--top) + var(--bottom))}
+.poster{flex:1 1 0;height:auto;min-height:0}
+.mast{padding-top:calc(var(--top) + 12px)}
+.counter{padding-bottom:var(--bottom);flex:none}
+main[data-view=fight]{padding:var(--top) var(--right) var(--bottom) var(--left);height:100dvh;overflow:hidden}
+.battle{height:100%;min-height:0;gap:4px;justify-content:start;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
+.battle>*{flex:none;min-width:0}
+.battle button,#special{min-height:44px;padding:6px 8px}
+.battle:before{display:none}
+.mat{flex:1 1 0;min-height:0;display:grid;place-items:center;container-type:size;background:linear-gradient(#32150924,#24100043),var(--audience) center bottom/cover;overflow:hidden;position:relative}
+.mat .stage{margin:0;width:min(100cqw,105cqh,460px)}
+.mat #arena{width:100%;margin:-9% 0 -4%;touch-action:none}
+.mat #cut{top:4%;line-height:1.3}
+#me,#foe{padding-block:4px}
+.fighter{grid-template-columns:minmax(90px,34%) 1fr 1fr;line-height:1.32;font-size:12px}
+.fighter strong{font-size:15px}
+#event{line-height:1.32;display:grid;place-items:center;padding:3px;height:43px}
+#hint{line-height:1.35}
+#special{font-size:clamp(13px,3.7vw,16px);letter-spacing:0}
+.entry button{bottom:calc(12px + var(--bottom));right:var(--right)}
+@media(max-width:550px){
+ .sticky{top:env(safe-area-inset-top)}
+ .roster .bar button,.sticky button,.lineup button{min-height:44px}
+ .lineup button{font-size:clamp(11px,3.25vw,15px)}
+ .panel p{min-height:0;font-size:14px;line-height:1.48}
+ .panel p b{font-size:15px}
+ .panel h2{font-size:24px;padding:4px}
+ .panel img{height:clamp(114px,calc(100svh - 510px),32svh)}
+ .roll{padding-inline:22px;scroll-padding-inline:22px}
+ .banner{height:clamp(74px,13svh,124px)}
+ .roster .card{padding:9px}
+ .roster canvas{width:clamp(52px,17vw,78px)}
+ .sticky .sub{margin:4px 0}
+ .roster .bar h3{font-size:clamp(16px,4.7vw,21px)}
+ .roster .bar button{font-size:13px}
+ .tabs .active{width:40px}
+ .common{margin-inline:0}
+ .common dl{grid-template-columns:4em 1fr}
+}
+@media(max-height:705px){
+ .battle{gap:3px}
+ .battle .bar button{padding:3px 8px}
+ #me,#foe{padding-block:2px}
+ #event{height:39px;font-size:12px}
+ #hint{font-size:11px}
+ .mat #cut.bigMove{padding:6px 6px 6px 16%;font-size:12px}
+ .mat #cut.bigMove strong{font-size:22px}
+ .mat #cut.bigMove em{margin-top:2px}
+ .mast em{font-size:11px}
+ .counter{padding-top:20px}
+ #home .counter p{margin-bottom:6px}
+ #home .full{margin-top:6px;padding:7px;font-size:15px}
+}
+@media(max-width:355px){
+ .fighter{font-size:11px}
+ .fighter strong{font-size:14px}
+ .battle .bar b{font-size:11px}
+ .roster .bar button{font-size:12px;padding:4px}
+ .panel p{padding:8px;font-size:13px}
+ .panel p b{font-size:14px}
+ .row,.bar{gap:4px}
+ .sticky .slot{font-size:10px}
+ .guideHead .row button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ main[data-view=fight],main[data-view=home]{max-width:100%}
+ #home{display:grid;grid-template-columns:1fr min(48%,400px);min-height:280px;align-items:center}
+ .poster{height:100%}
+ .counter{margin:0;padding:var(--top) var(--right) var(--bottom) 12px;clip-path:none}
+ .mast h1{font-size:clamp(36px,8vw,60px)}
+ .battle{display:grid;grid-template-columns:minmax(0,1fr) clamp(236px,40%,380px);grid-template-rows:auto auto auto 1fr auto auto auto;gap:3px 9px;align-items:center}
+ .mat{grid-column:1;grid-row:1/8;align-self:stretch}
+ .battle>*:not(.mat){grid-column:2}
+ .battle .bar button{padding:4px;min-width:44px}
+ .battle .bar b{font-size:11px;letter-spacing:0}
+ .battle .bar{gap:2px}
+ #me,#foe{padding:2px 4px}
+ #me:after,#foe:after{display:none}
+ .fighter{font-size:11px}
+ .fighter strong{font-size:14px}
+ #special{font-size:13px;margin:0}
+ #event{height:auto;min-height:38px}
+ .battle #hint{font-size:11px}
+ .entry{max-width:100%}
+ .entry img{object-position:center 58%}
+ .sticky{position:static}
+ main:not([data-view=fight]):not([data-view=home]){padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+}
+@media(orientation:landscape) and (max-height:350px){
+ .battle{row-gap:1px}
+ .battle #hint{display:none}
+ .battle .bar button,.battle>button:last-child{min-height:36px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ main[data-view=houses] .ribbon{margin:0;font-size:12px}
+ #roll{margin-block:3px;padding-block:3px}
+ #roll p{line-height:1.4;font-size:13px;padding:6px 10px}
+ #roll h2{padding:1px}
+ #roll p b{font-size:14px;padding-bottom:3px;margin-bottom:3px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #app[data-view=houses]{max-width:980px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(244px,1fr);align-content:center;align-items:center;gap:5px 12px;padding:var(--top) var(--right) var(--bottom) var(--left)}
+ #app[data-view=houses]>*{grid-column:2;min-width:0;margin:0}
+ #app[data-view=houses] #roll{grid-column:1;grid-row:1/7;align-self:stretch;padding:2px 14px 5px;scroll-padding-inline:14px}
+ #roll .panel{display:flex;flex-direction:column}
+ #roll .panel img{height:clamp(82px,calc(100dvh - 218px),245px);flex:auto;min-height:0}
+ #roll .panel h2{font-size:21px;padding:2px}
+ #roll .mon{font-size:18px}
+ #roll .panel p{min-height:0;padding:6px 9px;font-size:13px;line-height:1.45}
+ #roll .panel p b{font-size:14px;line-height:1.4;padding-bottom:4px;margin-bottom:4px}
+ main[data-view=houses] .bar button,main[data-view=houses] .row button{font-size:12px;padding:6px 5px}
+ main[data-view=houses] .ribbon{font-size:12px;letter-spacing:0}
+ #enter{font-size:14px;padding:8px 4px}
+ .tabs button{min-width:0}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .battle .bar{min-height:40px}
+ .battle #hint{line-height:1.2}
+ .battle #special{padding-inline:2px}
+}
 </style><main id="app"></main><dialog id="modal"></dialog>
 <script>
 const art=["assets/hinode.webp", "assets/izumo.webp", "assets/unabara.webp", "assets/forest.webp", "assets/takarabune.webp", "assets/title.webp"];
@@ -204,7 +335,7 @@ const data=`日ノ丸|445|太陽の神社の隣で育った、朝稽古の鬼。
 const H=i=>Math.floor(i/5),nameOf=i=>data[i][0],color=i=>houses[H(i)][3],roles=['先鋒','中堅','大将','代表'],bonus={0:'祭丸と出場で双方の押す力＋10%',4:'日ノ丸と出場で双方の押す力＋10%',5:'武蔵岩と対戦で双方の押す力＋20%',6:'雷ノ富士と対戦で双方の押す力＋20%',13:'山幸丸と対戦で双方の押す力＋20%',14:'海幸丸と対戦で双方の押す力＋20%',19:'熊乃岳が大将なら重さ＋20%',20:'大黒丸と出場で双方の体力回復＋30%',21:'福ノ海と出場で双方の体力回復＋30%'};
 let side,ai,picks,other,score,round,log,mode,cv,c,R,actors=[],time,raf,last,notice,expiry,cpuAt,waves=[],easy=true,sound=false,ac;
 const list=h=>Array.from({length:5},(_,i)=>5*h+i),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function page(html){cancelAnimationFrame(raf);app.innerHTML=html;window.scrollTo(0,0)}
+function page(html){cancelAnimationFrame(raf);app.dataset.view=mode;app.innerHTML=html;window.scrollTo(0,0)}
 function board(id){cv=$(id);c=cv.getContext('2d');c.scale(2,2)}
 let selected=0;
 const palette=['#992b1b','#512d61','#15486c','#204f3b','#784017'], tactics=['正面から、押し切る。','立ち合いで、決める。','波に乗り、横を取る。','跳んで、揺さぶる。','福を呼び、逆転する。'];
@@ -311,8 +442,8 @@ function selectHouse(){
  <p><b>${legends[i][0]}</b>${legends[i][1]}</p>
 </article>`).join('')}</div>
  <div class="tabs"><button id="prev" aria-label="前の部屋" onclick="slide(selected-1)">◀</button>${houses.map(([n,k],i)=>`<button class="tab" aria-label="${n}部屋" style="--ink:${palette[i]}" onclick="slide(${i})">${k}</button>`).join('')}<button id="next" aria-label="次の部屋" onclick="slide(selected+1)">▶</button></div>
- <p class="sub">対戦相手の強さを選択（部屋は自動で決定）</p>
- <div class="row"><button class="${easy?'blue':''}" onclick="easy=true;selectHouse()">入門・ゆっくり叩く</button><button class="${easy?'':'blue'}" onclick="easy=false;selectHouse()">本気・速く叩く</button></div>
+ <p class="sub">相手が叩く速さを選択（部屋は抽選）</p>
+ <div class="row"><button class="${easy?'blue':''}" onclick="easy=true;selectHouse()">入門・ゆっくり</button><button class="${easy?'':'blue'}" onclick="easy=false;selectHouse()">本気・速い</button></div>
  <button class="red full" id="enter" onclick="choose(selected)"></button>`);
  const rail=$('roll');rail.onscroll=()=>{if(mode==='houses'&&rail.isConnected)highlight(Math.max(0,Math.min(4,Math.round(rail.scrollLeft/(rail.children[0].getBoundingClientRect().width+14)))))};
  slide(selected,true)
@@ -706,34 +837,38 @@ function effects(){
 
 function begin(){
  fx=null;pending=null;freeze=0;
- init();first=true;edge=shrunk=false;fall=-1;impact=-5;ending=null;fallProgress=taps=0;mode='fight';if(practice){actors[0].cd=5;cpuAt=Infinity}page(`<div class="battle"><div class="bar"><button onclick="pause()">休止</button><b>${practice?'練習':roles[round]+'　自分 '+score[0]+' − '+score[1]+' 相手'}　<span id="timer"></span></b><button onclick="toggleSound(this)">音 ${sound?'入':'切'}</button></div><div id="foe" style="--portrait:url(${art[ai]})"></div><div class="stage"><canvas id="arena" width="800" height="840"></canvas><div id="cut" hidden></div></div><div id="me" style="--portrait:url(${art[side]})"></div><p id="event"></p><button class="full" id="special" onclick="use()">必殺技</button><p id="hint">${data[actors[0].i][5]}<br>傾きが満タンで転倒。指を離すと回復。</p>${practice?'<button onclick="practice=false;selectHouse()">稽古を終えて部屋を選ぶ</button>':''}</div>`);
+ init();first=true;edge=shrunk=false;fall=-1;impact=-5;ending=null;fallProgress=taps=0;mode='fight';if(practice){actors[0].cd=5;cpuAt=Infinity}page(`<div class="battle"><div class="bar"><button onclick="pause()">休止</button><b>${practice?'練習':roles[round]+'　自分 '+score[0]+' − '+score[1]+' 相手'}　<span id="timer"></span></b><button onclick="toggleSound(this)">音 ${sound?'入':'切'}</button></div><div id="foe" style="--portrait:url(${art[ai]})"></div><div class="mat"><div class="stage"><canvas id="arena" width="800" height="840"></canvas><div id="cut" hidden></div></div></div><div id="me" style="--portrait:url(${art[side]})"></div><p id="event"></p><button class="full" id="special" onclick="use()">必殺技</button><p id="hint">${data[actors[0].i][5]}<br>傾きが満タンで転倒。指を離すと回復。</p>${practice?'<button onclick="practice=false;selectHouse()">稽古を終えて部屋を選ぶ</button>':''}</div>`);
  board('arena');cv.onpointerdown=e=>{
-  if(mode!=='fight'||cinema||ending||pending!==null||performance.now()<freeze)return;
+  if(e.button!==0||mode!=='fight'||cinema||ending||pending!==null||performance.now()<freeze)return;
   const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width-200,y=((e.clientY-r.top)*420/r.height-221)/.73;
   if(y<0){say('手前の半分を叩こう');return}
-  if(y<=250)tap(actors[0],actors[1],x,Math.min(208,y))
+  if(y<=275)tap(actors[0],actors[1],x,Math.min(208,y))
  };last=performance.now();say('赤い所をトントン。手前があなた！');paint();hud();entrance()
 }
 let pending=null;
 
 function use(){if(mode==='fight'&&!cinema&&performance.now()>=freeze&&!ending&&pending===null&&!$('special').disabled){special(...actors);hud()}}
+function writeLabel(el,value){if(el.textContent!==value)el.textContent=value}
 function hud(){
  for(let k=0;k<2;k++){
   const a=actors[k],id=k?'foe':'me';
-  if(!$(id).innerHTML)$(id).innerHTML=`<div class="fighter"><strong style="color:${k?'#215a89':'#ad3424'}">${nameOf(a.i)}</strong>体力<div>傾き</div></div><div class="fighter"><b>${k?'相手':'あなた'}</b><div class="life"><i id="e${k}"></i></div><div class="life danger"><i id="t${k}"></i></div></div>`;
+  if(!$(id).firstChild)$(id).innerHTML=`<div class="fighter"><strong style="color:${k?'#215a89':'#ad3424'}">${nameOf(a.i)}</strong>体力<div>傾き</div></div><div class="fighter"><b>${k?'相手':'あなた'}</b><div class="life"><i id="e${k}"></i></div><div class="life danger"><i id="t${k}"></i></div></div>`;
   $('e'+k).style.width=a.energy+'%';$('t'+k).style.width=a.tilt+'%'
  }
- const foe=actors[1];$('foe').querySelector?.('b')?.replaceChildren(practice?'練習相手':'相手の技 '+Math.ceil(foe.cd-foe.charge)+'秒');
+ const foe=actors[1];writeLabel($('foe').querySelector('b'),practice?'練習相手':'相手の技 '+Math.ceil(foe.cd-foe.charge)+'秒');
  const a=actors[0],bt=$('special'),ready=a.charge>=a.cd;
  const close=[6,15,18].includes(a.i)&&gap(a,foe)>=115;
- bt.disabled=!ready||close;bt.classList.toggle('lit',ready&&!close);bt.style.setProperty('--pct',100*a.charge/a.cd+'%');
- bt.textContent='必殺技「'+data[a.i][5].split('・')[0]+'」'+(ready?(close?'　もっと近くへ':'　押して発動'):'　あと '+Math.ceil(a.cd-a.charge)+' 秒');
- $('timer').textContent=Math.floor(time)+'秒';
+ bt.style.setProperty('--pct',Math.floor(100*a.charge/a.cd)+'%');
+ let actionText='必殺技「'+data[a.i][5].split('・')[0]+'」'+(ready?(close?'　もっと近くへ':'　押して発動'):'　あと '+Math.ceil(a.cd-a.charge)+' 秒');
+ writeLabel($('timer'),Math.floor(time)+'秒');
  const advice=a.tilt>65?'転びそう！ 指を離して傾きを戻そう':a.energy<25?'押す力が低下。指を離して体力を回復':time<expiry&&notice.startsWith('手前の半分')?'上側は相手の陣地。赤い所を叩こう':!taps?'手前の赤い「↑ 叩く」をタップ':ready&&close?'技が届くまで、真ん中を叩いて近づこう':practice&&taps<3?'同じ所をあと'+(3-taps)+'回。力士が前に進むよ':ready?'下の必殺技ボタンを押すと発動！':len(a)>R*.78?(Math.abs(a.x)>R*.45?(a.x>0?'右端を叩いて左へ戻ろう':'左端を叩いて右へ戻ろう'):'俵の近く！ 相手に向かって押し返そう'):len(foe)>R*.75?'相手が円のふちに！ 続けて押そう':practice&&a.charge<5&&!on(a)?'１秒に３回を目安に叩いて押そう':time>40?'円が縮んでいます。中央を守ろう':time<expiry&&taps>1?notice:'真ん中を１秒に３回くらい叩いて押そう';
  const active=fx&&time-fx.born<.94,waiting=performance.now()<freeze;
- if(waiting||ending){bt.disabled=true;bt.classList.remove('lit')}
- if(active&&!ending&&waiting&&$('cut').classList.contains('bigMove')){bt.textContent=(fx.a===a?'あなた':'相手')+'の必殺技　'+data[fx.i][5].split('・')[0];$('event').textContent=fx.missed?'技が届かなかった！':verbs[fx.i]}
- else $('event').textContent=ending?'勝負あり！':waiting?'合図が消えたら赤い所を叩こう':advice
+ const locked=!ready||close||waiting||!!ending||cinema;
+ if(bt.disabled!==locked)bt.disabled=locked;
+ bt.classList.toggle('lit',!locked);let statusText;
+ if(active&&!ending&&waiting&&$('cut').classList.contains('bigMove')){actionText=(fx.a===a?'あなた':'相手')+'の必殺技　'+data[fx.i][5].split('・')[0];statusText=fx.missed?'技が届かなかった！':verbs[fx.i]}
+ else statusText=ending?'勝負あり！':waiting?'合図が消えたら赤い所を叩こう':advice;
+ writeLabel(bt,actionText);writeLabel($('event'),statusText)
 }
 function training(){
  practice=true;side=0;ai=3;picks=[0,4,1];other=[15,16,17];round=0;score=[0,0];log=[];begin()
@@ -782,3 +917,4 @@ function finish(k){
 }
 home();
 </script></html>
+
