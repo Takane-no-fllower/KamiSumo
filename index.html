@@ -879,8 +879,8 @@ function paint(){
  }
  if(canDrive(...actors)){
  c.lineWidth=3;c.strokeStyle='#ffd361';c.strokeRect(139,359,120,40);
- rect(50,9,300,32,'#172e39');label('横についた　中央から押し込め！',200,31,'#ffedb2',16)
- }else if(time<until){rect(29,9,342,32,'#172e39');label(flash,200,31,'#ffedb2',15)}
+ rect(50,29,300,32,'#172e39');label('横についた　中央から押し込め！',200,51,'#ffedb2',16)
+ }else if(time<until){rect(29,29,342,32,'#172e39');label(flash,200,51,'#ffedb2',15)}
  else{label('相 手 の 陣',67,81,blue,13)}
  }
  waves=waves.filter(w=>time-w.t<.42);
