@@ -301,6 +301,21 @@ main[data-view=fight]{padding:var(--top) var(--right) var(--bottom) var(--left);
  .battle #hint{line-height:1.2}
  .battle #special{padding-inline:2px}
 }
+
+html.playing,html.playing body{height:100%;overflow:hidden;overscroll-behavior:none;overflow-anchor:none}
+html.playing body{position:fixed;inset:0;margin:0}
+.playing main,.playing .battle,.playing .mat,.playing #arena{touch-action:none;overscroll-behavior:none;overflow-anchor:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.playing #arena:not(.approach){transform:none!important}
+.playing .battle .bar{min-height:44px;white-space:nowrap}
+.playing #me,.playing #foe{white-space:nowrap}
+.playing .battle .bar b,.fighter b{font-variant-numeric:tabular-nums}
+.playing #special{height:44px;line-height:1.15}
+#event[data-state=wait]{background:#982715;color:white}
+#event[data-state=go]{background:#07614b;color:white}
+#event[data-state=hit]{background:#f7d382;color:#671f13}
+.recap{display:flex;gap:5px;justify-content:space-evenly;background:#1b3038;color:#fff4d6;padding:9px 3px;margin:5px 0 10px;font-size:12px}
+.recap b{color:#ffd285;font-size:14px}
+@media(max-height:350px) and (orientation:landscape){.playing .battle .bar{min-height:36px}}
 </style><main id="app"></main><dialog id="modal"></dialog>
 <script>
 const art=["assets/hinode.webp", "assets/izumo.webp", "assets/unabara.webp", "assets/forest.webp", "assets/takarabune.webp", "assets/title.webp"];
@@ -335,7 +350,8 @@ const data=`日ノ丸|445|太陽の神社の隣で育った、朝稽古の鬼。
 const H=i=>Math.floor(i/5),nameOf=i=>data[i][0],color=i=>houses[H(i)][3],roles=['先鋒','中堅','大将','代表'],bonus={0:'祭丸と出場で双方の押す力＋10%',4:'日ノ丸と出場で双方の押す力＋10%',5:'武蔵岩と対戦で双方の押す力＋20%',6:'雷ノ富士と対戦で双方の押す力＋20%',13:'山幸丸と対戦で双方の押す力＋20%',14:'海幸丸と対戦で双方の押す力＋20%',19:'熊乃岳が大将なら重さ＋20%',20:'大黒丸と出場で双方の体力回復＋30%',21:'福ノ海と出場で双方の体力回復＋30%'};
 let side,ai,picks,other,score,round,log,mode,cv,c,R,actors=[],time,raf,last,notice,expiry,cpuAt,waves=[],easy=true,sound=false,ac;
 const list=h=>Array.from({length:5},(_,i)=>5*h+i),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function page(html){cancelAnimationFrame(raf);app.dataset.view=mode;app.innerHTML=html;window.scrollTo(0,0)}
+function page(html){cancelAnimationFrame(raf);document.documentElement.classList.toggle('playing',mode==='fight');
+ app.dataset.view=mode;app.innerHTML=html;window.scrollTo(0,0)}
 function board(id){cv=$(id);c=cv.getContext('2d');c.scale(2,2)}
 let selected=0;
 const palette=['#992b1b','#512d61','#15486c','#204f3b','#784017'], tactics=['正面から、押し切る。','立ち合いで、決める。','波に乗り、横を取る。','跳んで、揺さぶる。','福を呼び、逆転する。'];
@@ -442,7 +458,7 @@ function selectHouse(){
  <p><b>${legends[i][0]}</b>${legends[i][1]}</p>
 </article>`).join('')}</div>
  <div class="tabs"><button id="prev" aria-label="前の部屋" onclick="slide(selected-1)">◀</button>${houses.map(([n,k],i)=>`<button class="tab" aria-label="${n}部屋" style="--ink:${palette[i]}" onclick="slide(${i})">${k}</button>`).join('')}<button id="next" aria-label="次の部屋" onclick="slide(selected+1)">▶</button></div>
- <p class="sub">相手が叩く速さを選択（部屋は抽選）</p>
+ <p class="sub">難易度を選択（入門は疲れても押しやすい）</p>
  <div class="row"><button class="${easy?'blue':''}" onclick="easy=true;selectHouse()">入門・ゆっくり</button><button class="${easy?'':'blue'}" onclick="easy=false;selectHouse()">本気・速い</button></div>
  <button class="red full" id="enter" onclick="choose(selected)"></button>`);
  const rail=$('roll');rail.onscroll=()=>{if(mode==='houses'&&rail.isConnected)highlight(Math.max(0,Math.min(4,Math.round(rail.scrollLeft/(rail.children[0].getBoundingClientRect().width+14)))))};
@@ -512,21 +528,23 @@ function skillRows(i,rep=false){
 }
 const chapters=[
 [['勝つには','手前の赤い印があなた。相手を俵（円のふち）の外へ押し出すか、転ばせると勝ちです。自分が先に出たり転んだりすると負けです。'],
-['赤いところをトントン','手前の赤い部分を１回叩くたびに、箱が揺れて力士が跳ねます。最初は真ん中を１秒に３回ほど。力士に近い位置ほど強く揺れます。'],
+['赤いところをトントン','手前の赤い部分を１回叩くたびに、箱が揺れて力士が跳ねます。中央は相手を追い、左右は横に回り込む動きです。１秒に３回を目安に叩こう。力士に近い位置ほど強く揺れます。'],
 ['行きたい方向の反対側を叩く','右へ寄せたいときは左側、左へ寄せたいときは右側。相手の位置やぶつかる角度でも動きは変わります。'],
+['三拍子で強押し','中央をトン、トン、トン。１打ずつ約0.3秒あけると３打目の勢いが増し、必殺技が1.2秒早くたまります。速すぎたら一呼吸おこう。'],
+['突進を切り返す','相手が構えたら指を離し、緑の合図で中央を１回叩くと突進を止めて押し返せます。稽古では相手が突進しません。'],
 ['指を離すのも一手','緑の体力が減ると押す力が弱くなります。橙の傾きが満タンになると転倒。どちらも少し休むと回復します。'],
-['長引いたら中央へ','40秒から円が縮みます。75秒で中央に近い方の勝ち。同時に決着すると同じ２人で取り直します。']],
+['長引いたら中央へ','23秒から円が縮みます。46秒で中央に近い方の勝ち。同時に決着すると同じ２人で取り直します。']],
 [['３つの力は５段階','数字が大きいほど、その性質が強い力士です。札の数字は特技や大将の効果が加わる前の値です。'],
 ['押す力 ｜ 一打の勢い','高いほど、叩いたときの勢いが増します。正面でぶつかって押し込むのが得意です。'],
 ['重さ ｜ 踏ん張りと身軽さ','重いほど衝突ではじかれにくく、一打で進む距離は短くなります。軽い力士は前にも横にも動きやすい分、押し返されやすくなります。'],
 ['安定 ｜ 転びにくさ','高いほど連打や衝突で傾きにくくなります。安定が高くても円から出れば負けです。'],
 ['俊敏さと疲れ方','身軽さは重さや横移動の特技で変わります。重さだけで押す力や体力消費は決まりません。速い連打ほど疲れやすくなります。']],
 [['本人の特技は自動','例えば熊乃岳は相手に密着すると重さが35％増します。ボタンを押す必要はありません。'],
-['必殺技は自分で発動','本番では基本30秒、練習では５秒で準備完了。画面下の技名が光ったらタップ。演出中は試合が止まります。時間がたまればまた使えます。'],
+['必殺技は自分で発動','本番は基本12秒、稽古は５秒。三拍子が決まるとさらに早く使えます。画面下の技名が光ったらタップ。演出中は試合が止まります。時間がたまればまた使えます。'],
 ['届く距離まで近づく','熊手、岩落とし、巻き付きは近距離専用。「もっと近くへ」と出たら、技名が光るまで近づこう。'],
 ['大将の力はチーム全体に','３人目の力士が持つ大将の力は、最初の試合から代表戦まで有効。相手や土俵に効くものもあります。'],
 ['縁は組み合わせ次第','日ノ丸と祭丸を同じチームに入れると、２人の押す力が10％上がります。大黒丸と福ノ海が味方なら２人の体力回復が30％上がり、熊乃岳が大将なら大狸の重さが20％増します。雷ノ富士と武蔵岩、海幸丸と山幸丸がそれぞれ対戦すると、両者の押す力が20％上がります。']],
-[['部屋を１つ選ぶ','部屋ごとに５人の力士がいます。入門では相手がゆっくり、本気では速く叩きます。相手の部屋は抽選です。'],
+[['部屋を１つ選ぶ','部屋ごとに５人の力士がいます。入門では相手の手数が少なく、連打による傾きと体力切れの影響も小さくなります。本気では相手が素早く攻めてきます。相手の部屋は抽選です。'],
 ['出場順に３人を選ぶ','力士の名前か横スワイプで札を切り替え、「１人目に選ぶ」から順に決めます。上の選んだ名前を押すと外せます。迷ったら「おまかせ」で３人を自動選出。'],
 ['勝った取組の点を足す','１人目の先鋒と２人目の中堅は各１点。３人目の大将は２点です。最初の２戦で負けても大将が勝てば追いつけます。'],
 ['同点なら代表戦','３試合の合計が２対２なら、出ていない２人から代表を１人選びます。この一番に勝つと優勝です。']]
@@ -567,7 +585,7 @@ function draft(){
  }).join(''));showRoster(rep)
 }
 function match(){
- mode='ready';const i=picks[round],j=other[round];page(navBar('三番勝負',round===3?'picks.pop();draft()':round?'if(confirm(&quot;団体戦を終了してタイトルに戻りますか？&quot;))home()':'draft()')+`<div class="vs"><img src="${art[side]}"><img src="${art[ai]}"></div><div class="result"><span class="seal">${round===3?'代表決定戦':roles[round]+'戦'}</span><h2>あなた ${score[0]} 対 ${score[1]} 相手</h2><p>${round===3?"勝った方が優勝":("この取組に勝つと"+(round===2?2:1)+"点。３点で優勝。")}</p></div>`+[i,j].map((v,k)=>`<div class="card" style="--ink:${k?'#206594':'#b33b25'}"><small>${k?'相手':'あなた'}　${houses[H(v)][0]}部屋</small><h2>${nameOf(v)}</h2><p>${k?'相手の特技　'+data[v][4]:plays[v]}</p><details><summary>必殺技と大将の効果</summary><p>ボタンで発動　${data[v][5]}</p><p>全試合で有効　${data[(k?other:picks)[2]][3]}</p></details>${bond(v,k?i:j,k?other:picks)?'<b class="seal">'+bonus[v]+'</b>':''}</div>`).join('')+`<button class="red full" onclick="begin()">取組開始</button><p class="sub">合図が消えたら、手前の赤い所を叩こう。傾いたら指を離そう。</p>`)
+ mode='ready';const i=picks[round],j=other[round];page(navBar('三番勝負',round===3?'picks.pop();draft()':round?'if(confirm(&quot;団体戦を終了してタイトルに戻りますか？&quot;))home()':'draft()')+`<div class="vs"><img src="${art[side]}"><img src="${art[ai]}"></div><div class="result"><span class="seal">${round===3?'代表決定戦':roles[round]+'戦'}</span><h2>あなた ${score[0]} 対 ${score[1]} 相手</h2><p>${round===3?"勝った方が優勝":("この取組に勝つと"+(round===2?2:1)+"点。３点で優勝。")}</p></div>`+[i,j].map((v,k)=>`<div class="card" style="--ink:${k?'#206594':'#b33b25'}"><small>${k?'相手':'あなた'}　${houses[H(v)][0]}部屋</small><h2>${nameOf(v)}</h2><p>${k?'相手の特技　'+data[v][4]:plays[v]}</p><details><summary>必殺技と大将の効果</summary><p>ボタンで発動　${data[v][5]}</p><p>全試合で有効　${data[(k?other:picks)[2]][3]}</p></details>${bond(v,k?i:j,k?other:picks)?'<b class="seal">'+bonus[v]+'</b>':''}</div>`).join('')+`<button class="red full" onclick="begin()">取組開始</button><p class="sub">合図が消えたら、中央を１秒に３回。突進の予告で指を離し、緑で中央をタップ。</p>`)
 }
 function bond(i,j,a){return (i===0||i===4)?a.slice(0,3).includes(4-i):i===19?a[2]===15:(i===20||i===21)?a.slice(0,3).includes(41-i):[5,6,13,14].includes(i)&&i+j===(i<10?11:27)}
 function make(i,d){return {i,d,x:0,y:d*64,vx:0,vy:0,tilt:0,energy:100,last:-5,sign:0,charge:0,cd:30,active:0,weak:0,slow:0,fold:0,air:0,bag:0,save:true,jump:0,cap:i,power:1,mass:1,steady:1,regen:1,axis:1,cost:1,combo:0}}
@@ -580,10 +598,12 @@ function stats(a,b,team){
  a.axis=(g===2?1.25:g===17?1.35:1)*(e===12?.7:1)*(i===11?1.35:i===18?1.6:1);
  a.cost=(g===15?.8:1)*(i===17&&round===0?.65:1);
  a.regen*=(g===4?1.3:g===24?1.4:1)*(e===13?.8:1);
- a.cd=30+(e===16?5:0)-(g===20?3:0)
+ a.cd=12+(e===16?5:0)-(g===20?3:0)
 }
+let beats,bursts,counters,wind,flash,until,nextRush,braced;
 function init(){
- time=0;R=155;waves=[];cpuAt=.5;expiry=0;
+ beats=bursts=counters=until=0;wind=0;flash='';nextRush=5; braced=false;
+ time=0;R=155;waves=[];cpuAt=easy?1.25:.65;expiry=0;
  actors=[make(picks[round],1),make(other[round],-1)];
  actors[0].cap=picks[2];actors[1].cap=other[2];
  stats(actors[0],actors[1],picks);stats(actors[1],actors[0],other)
@@ -593,10 +613,10 @@ function scale(a){return a.i===21?(on(a)?1.4:a.cap===21?1.12:1):a.i===11?(on(a)?
 function weight(a,b){return a.mass*(a.i===1&&time-a.last>.6?1.35:a.i===6&&a.energy>=50?1.2:a.i===15&&gap(a,b)<76?1.35:1)*(on(a)&&a.i===1?2:1)*scale(a)}
 function say(s){notice=s;expiry=time+2.4}
 function tap(a,b,x,y){
- const i=a.i,dt=time-a.last;if(dt<.092||y*a.d<0)return;
+ const i=a.i,dt=time-a.last;if(dt<(easy&&a.d>0?.16:.092)||y*a.d<0)return;
  const sign=Math.sign(x),near=Math.max(.18,1-Math.hypot(a.x-x,a.y-y)/300);
  const rush=dt<.21; a.combo=rush?Math.min(5,a.combo+1):0;
- let p=(22+15*near)*a.power*(.26+.0074*a.energy)*(a.weak>time?.5:1)*(a.slow>time?.55:1)*(on(a)&&i===0?1.4:1);
+ let p=(22+15*near)*a.power*(.26+.0074*(easy&&a.d>0?Math.max(47,a.energy):a.energy))*(a.weak>time?.5:1)*(a.slow>time?.55:1)*(on(a)&&i===0?1.4:1);
  if(dt>.23&&dt<.42)p*=1.12;if(i===2&&sign!==a.sign&&dt<.6)p*=1.35;
  if(i===23&&dt>.24&&dt<.46)p*=1.35;
  if(i===5)p*=1+a.combo*.11;
@@ -606,11 +626,29 @@ function tap(a,b,x,y){
  if(i===14&&len(b)>R*.7)p*=1.3;
  if(i===16&&on(a))p*=.5;
  if(i===21&&on(a))p*=.75;
- const lateral=Math.max(-1,Math.min(1,(a.x-x)/150));
- a.vx+=p*(lateral*.51*a.axis+Math.max(-.45,Math.min(.45,(b.x-a.x)/180)))/weight(a,b);
- a.vy-=a.d*p*(1-.32*Math.abs(lateral))*(a.d*(a.y-b.y)<-12?-.72:1)/weight(a,b);
- a.energy=Math.max(0,a.energy-(rush?6:4)*a.cost);
- a.tilt+=(rush?3.7:1.15)*(i===5?1.32:1)*(near+.47)/a.steady;
+ const user=a.d>0;
+ const middle=Math.abs(x)<65;
+ const lateral=user?(middle?0:-Math.sign(x)*(.38+.42*Math.abs(x)/200)):Math.max(-1,Math.min(1,(a.x-x)/150));
+ if(user){
+  const rhythm=dt>=.235&&dt<=.49;
+  beats=rhythm?beats+1:1;
+  if(beats===3){
+   beats=0;bursts++;p*=1.65;a.charge=Math.min(a.cd,a.charge+1.2);
+   flash='三拍子！　強押し';until=time+.52;knock(330);
+  }
+  if(wind>time&&wind-time<.79&&dt>.66&&middle){
+   wind=0;braced=false;counters++;p*=2.1;b.vy-=135;b.tilt+=20;cpuAt=time+.85;
+   flash='切り返し！';until=time+.9;knock(390)
+  }
+ }else if(easy)p*=1.03;
+
+ const dx=b.x-a.x,dy=b.y-a.y;
+ const dist=Math.max(1,Math.hypot(dx,dy));
+ const stride=p/weight(a,b);
+ a.vx+=stride*(dx/dist*(user&&middle?1:.78)+lateral*.61*a.axis);
+ a.vy+=stride*dy/dist*(1-.25*Math.abs(lateral));
+ a.energy=Math.max(0,a.energy-(rush?(user&&easy?4.5:6):4)*a.cost);
+ a.tilt+=(rush?(user&&easy?2.3:3.7):1.15)*(i===5?1.32:1)*(near+.47)/a.steady;
  b.tilt+=near*(actors.some(v=>v.cap===23)?2:1);
  if(a.d>0){taps++;if(a.tilt<60&&time>expiry)say(rush?'連打中！ 傾きが増えやすい':dt>.23&&dt<.42?'いい拍子！ 押す力が上がった':'トン！ 力士の近くほど強く揺れる');}
  a.last=time;a.sign=sign;a.jump=1;
@@ -646,12 +684,22 @@ knock(460);say(nameOf(i)+'「'+data[i][5].split('・')[0]+'」'+(missed?' 距離
 }
 function step(dt){
  time+=dt;const [a,b]=actors,dist=gap(a,b);
- R=Math.max(48,155*(1+actors.reduce((v,q)=>v+(q.cap===7?-.08:q.cap===10?.08:0),0))-Math.max(0,time-40)*4);
+ R=Math.max(48,155*(1+actors.reduce((v,q)=>v+(q.cap===7?-.08:q.cap===10?.08:0),0))-Math.max(0,time-23)*5);
+ if(!practice&&time>=nextRush&&dist<100){
+  nextRush=time+(easy?7:5);wind=time+1.55;braced=false;cpuAt=wind+.32;
+ }
+ if(wind){
+  braced=time-a.last>.66;
+  if(time>=wind){
+   wind=0;a.vy+=easy?84:132;a.tilt+=easy?8:15;
+   flash='相手の突進！';until=time+.65
+  }
+ }
  if(time>=cpuAt){
   const dx=b.x-a.x;
   if(b.tilt<67&&b.energy>14)tap(b,a,Math.max(-180,Math.min(180,b.x+dx*1.45+(Math.random()-.5)*(easy?160:90))),-100);
-  if(dist<110&&time>b.cd+1&&b.charge>=b.cd){special(b,a);cpuAt=time+.35;return null}
-  cpuAt=time+(easy?.35:.24)+Math.random()*(easy?.19:.12)
+  if(dist<110&&time>b.cd+1&&b.charge>=b.cd&&time>=until){special(b,a);cpuAt=time+.35;return null}
+  cpuAt=time+(easy?.335:.24)+Math.random()*(easy?.19:.13)
  }
  for(const q of actors){
   let rest=time-q.last>.4;
@@ -667,7 +715,7 @@ function step(dt){
  if(l<r&&a.air<=time&&b.air<=time){
   const x=l?(a.x-b.x)/l:0,y=l?(a.y-b.y)/l:1,m=weight(a,b),n=weight(b,a);
   const hit=Math.max(0,(b.vx-a.vx)*x+(b.vy-a.vy)*y);
-  if(hit>30&&time-impact>.45){impact=time;knock(95);if(first&&performance.now()>=freeze){first=false;cut('ぶつかった！','拍子よく叩いて押し込もう',600)}}
+  if(hit>30&&time-impact>.38){impact=time;knock(95);if(first){first=false;flash='立ち合い！';until=time+.45}}
   for(const q of actors){
    const ratio=q===a?n/(m+n):-m/(m+n);
    q.x+=x*(r-l)*ratio;q.y+=y*(r-l)*ratio;
@@ -683,7 +731,7 @@ function step(dt){
  const out=q=>len(q)>=R||q.tilt>=100;
  if(out(a)&&out(b))return -1;
  if(out(a)||out(b))return out(a)?1:0;
- if(time>=75)return Math.abs(len(a)-len(b))<.01?-1:len(a)<len(b)?0:1;
+ if(time>=46)return Math.abs(len(a)-len(b))<.01?-1:len(a)<len(b)?0:1;
  return null
 }
 const pi=Math.PI;
@@ -748,7 +796,7 @@ function paint(){
  for(let [x,y] of [[14,85],[285,55],[250,109],[40,46]]){rect(x,y,96,6,'#ebc27a');rect(x+23,y-9,51,5,'#ebc27a')}
  c.translate(0,65);c.scale(1,.86)
  }else{
- const j=Math.max(...actors.map(a=>a.jump));c.translate(0,j*3*Math.sin(time*82));
+ // Keep the touch surface stationary; only the paper figures move.
  }
  poly([[6,home?159:65],[394,home?159:65],[394,376],[380,392],[20,392],[6,376]],'#92522c');
  for(let x=12;x<390;x+=7)rect(x,363,3,18,'#66351f77');
@@ -772,9 +820,17 @@ function paint(){
  }
  if(actors.some(a=>a.i===7&&on(a)))poly([[8,221],[201,202],[393,221],[201,242]],'#996936');
  rect(10,220,380,2,'#af412688');
- if(performance.now()>=freeze)label('相 手 の 陣',68,80,blue,14);
- for(let j=0;j<3;j++){let x=8+129*j;rect(x,359,126,40,red);
- if(j===1&&!taps&&!ending&&performance.now()>=freeze){c.strokeStyle='#ffe693';c.lineWidth=4+2*Math.sin(time*9);c.strokeRect(x+3,362,120,34);c.lineWidth=1;label('▼',200,350+Math.sin(time*8)*4,'#992414',20)}if(performance.now()>=freeze)label(['↗ 右へ','↑ 叩く','↖ 左へ'][j],x+63,385,'#fff9df',17)}
+ if(performance.now()>=freeze){
+ const hot=wind&&braced&&wind-time<=.79;
+ const count=time-actors[0].last>.49?0:beats;
+ const msg=wind?(hot?'今だ！':'構え…'):until>time?flash:'三拍子';
+ const tone=wind?(hot?'#10654b':'#ab2817'):until>time?'#932310':'#192f3c';
+ rect(12,63,130,30,tone);label(msg,77,84,'#fff6ce',msg.length>7?13:16);
+ if(!wind&&time>=until){for(let k=0;k<3;k++)oval(45+32*k,107,9,9,k<count?'#be3622':'#ddbf89')}
+ if(wind){rect(15,96,124*(wind-time)/1.55,6,tone)}
+}
+ for(let j=0;j<3;j++){let x=8+129*j;rect(x,359,126,40,j===1&&wind&&braced&&wind-time<=.79?'#10654b':red);
+ if(j===1&&(!taps||wind&&braced&&wind-time<=.79)&&!ending&&performance.now()>=freeze){c.strokeStyle='#ffe693';c.lineWidth=4+2*Math.sin(time*9);c.strokeRect(x+3,362,120,34);c.lineWidth=1;label('▼',200,350+Math.sin(time*8)*4,'#992414',20)}if(performance.now()>=freeze)label(['↗ 右へ','↑ 叩く','↖ 左へ'][j],x+63,385,'#fff9df',17)}
  waves=waves.filter(w=>time-w.t<.42);
  for(const w of waves){let n=(time-w.t)/.42;c.globalAlpha=1-n;c.beginPath();c.ellipse(200+w.x,221+w.y*.73,5+n*67,4+n*43,0,0,pi*2);c.strokeStyle=w.d>0?'white':blue;c.lineWidth=4;c.stroke();if(w.d>0)label('トン',Math.max(25,Math.min(375,200+w.x)),209+w.y*.73-35*n,red,20);c.globalAlpha=1}
  }
@@ -793,7 +849,7 @@ function entrance(){
  function go(){
  if(!layer.isConnected)return;
  layer.remove();stage.classList.remove('approach');cinema=false;last=performance.now();
- cut('はっけよい！','合図が消えたら、赤い所をトントン',850);raf=requestAnimationFrame(frame)
+ cut('はっけよい！','中央を１秒に３回、トントントン',850);raf=requestAnimationFrame(frame)
  }
  layer.lastChild.onclick=go;setTimeout(go,reduced?50:2300)
 }
@@ -801,18 +857,13 @@ const verbs=['押す力を強化','踏ん張る','横へ跳ぶ','相手を弱め
 function spotlight(a,b,missed){
  const i=a.i,txt=data[i][5].split('・'),mine=a===actors[0];
  fx={a,b,i,born:time,missed};
- cut(txt[0],missed?'距離が遠くて届かなかった':txt.slice(1).join('・'),2250);
+ cut(txt[0],missed?'距離が遠くて届かなかった':txt.slice(1).join('・'),1520);
  const el=$('cut');el.classList.add('bigMove');el.style.setProperty('--portrait','url('+art[H(i)]+')');el.style.setProperty('--tone',palette[H(i)]);
  el.insertAdjacentHTML('afterbegin','<b>'+(mine?'あなた':'相手')+'・'+nameOf(i)+'　必殺技</b>');el.insertAdjacentHTML('beforeend','<em>'+verbs[i]+'</em>');
  if(!reduced){
- el.animate([{transform:'translateX(90%) rotate(-5deg)'},{transform:'translateX(-2%) rotate(-3deg)',offset:.14},{transform:'rotate(-3deg)',offset:.91},{opacity:0,transform:'translateX(-40%)'}],{duration:2220});
- zoom(a,1.36,2200)
+ el.animate([{transform:'translateX(90%) rotate(-5deg)'},{transform:'translateX(-2%) rotate(-3deg)',offset:.14},{transform:'rotate(-3deg)',offset:.91},{opacity:0,transform:'translateX(-40%)'}],{duration:1490});
+
  }
-}
-function zoom(q,z,d){
- if(reduced||!cv||cv.id!=='arena')return;
- cv.style.transformOrigin=(50+q.x/4)+'% '+((182+.73*q.y)/4.2)+'%';
- cv.animate([{transform:'scale(1)'},{transform:'scale('+z+')',offset:.26},{transform:'scale('+z+')',offset:.72},{transform:'scale(1)'}],{duration:d})
 }
 function effects(){
  if(!fx||fx.missed||performance.now()<freeze)return;
@@ -838,7 +889,13 @@ function effects(){
 function begin(){
  fx=null;pending=null;freeze=0;
  init();first=true;edge=shrunk=false;fall=-1;impact=-5;ending=null;fallProgress=taps=0;mode='fight';if(practice){actors[0].cd=5;cpuAt=Infinity}page(`<div class="battle"><div class="bar"><button onclick="pause()">休止</button><b>${practice?'練習':roles[round]+'　自分 '+score[0]+' − '+score[1]+' 相手'}　<span id="timer"></span></b><button onclick="toggleSound(this)">音 ${sound?'入':'切'}</button></div><div id="foe" style="--portrait:url(${art[ai]})"></div><div class="mat"><div class="stage"><canvas id="arena" width="800" height="840"></canvas><div id="cut" hidden></div></div></div><div id="me" style="--portrait:url(${art[side]})"></div><p id="event"></p><button class="full" id="special" onclick="use()">必殺技</button><p id="hint">${data[actors[0].i][5]}<br>傾きが満タンで転倒。指を離すと回復。</p>${practice?'<button onclick="practice=false;selectHouse()">稽古を終えて部屋を選ぶ</button>':''}</div>`);
- board('arena');cv.onpointerdown=e=>{
+ board('arena');
+ const mat=cv.closest('.mat');
+ for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturechange','contextmenu']){
+  mat.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+ }
+ cv.onpointerdown=e=>{
+  if(e.cancelable)e.preventDefault();
   if(e.button!==0||mode!=='fight'||cinema||ending||pending!==null||performance.now()<freeze)return;
   const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width-200,y=((e.clientY-r.top)*420/r.height-221)/.73;
   if(y<0){say('手前の半分を叩こう');return}
@@ -848,6 +905,11 @@ function begin(){
 let pending=null;
 
 function use(){if(mode==='fight'&&!cinema&&performance.now()>=freeze&&!ending&&pending===null&&!$('special').disabled){special(...actors);hud()}}
+function cue(){
+ if(!wind)return '';
+ if(wind-time>.79)return '突進が来る！　指を離そう';
+ return braced?'今だ！　中央を１回叩く':'まだ叩かずに待とう';
+}
 function writeLabel(el,value){if(el.textContent!==value)el.textContent=value}
 function hud(){
  for(let k=0;k<2;k++){
@@ -861,14 +923,21 @@ function hud(){
  bt.style.setProperty('--pct',Math.floor(100*a.charge/a.cd)+'%');
  let actionText='必殺技「'+data[a.i][5].split('・')[0]+'」'+(ready?(close?'　もっと近くへ':'　押して発動'):'　あと '+Math.ceil(a.cd-a.charge)+' 秒');
  writeLabel($('timer'),Math.floor(time)+'秒');
- const advice=a.tilt>65?'転びそう！ 指を離して傾きを戻そう':a.energy<25?'押す力が低下。指を離して体力を回復':time<expiry&&notice.startsWith('手前の半分')?'上側は相手の陣地。赤い所を叩こう':!taps?'手前の赤い「↑ 叩く」をタップ':ready&&close?'技が届くまで、真ん中を叩いて近づこう':practice&&taps<3?'同じ所をあと'+(3-taps)+'回。力士が前に進むよ':ready?'下の必殺技ボタンを押すと発動！':len(a)>R*.78?(Math.abs(a.x)>R*.45?(a.x>0?'右端を叩いて左へ戻ろう':'左端を叩いて右へ戻ろう'):'俵の近く！ 相手に向かって押し返そう'):len(foe)>R*.75?'相手が円のふちに！ 続けて押そう':practice&&a.charge<5&&!on(a)?'１秒に３回を目安に叩いて押そう':time>40?'円が縮んでいます。中央を守ろう':time<expiry&&taps>1?notice:'真ん中を１秒に３回くらい叩いて押そう';
+ const advice=a.tilt>65?'転びそう！ 指を離して傾きを戻そう':a.energy<25?'押す力が低下。指を離して体力を回復':time<expiry&&notice.startsWith('手前の半分')?'上側は相手の陣地。赤い所を叩こう':!taps?'中央の赤い所を１秒に３回タップ':ready&&close?'技が届くまで、真ん中を叩いて近づこう':practice&&taps<3?'同じ所をあと'+(3-taps)+'回。力士が前に進むよ':ready?'下の必殺技ボタンを押すと発動！':len(a)>R*.78?(Math.abs(a.x)>R*.45?(a.x>0?'右端を叩いて左へ戻ろう':'左端を叩いて右へ戻ろう'):'俵の近く！ 相手に向かって押し返そう'):len(foe)>R*.75?'相手が円のふちに！ 続けて押そう':practice&&a.charge<5&&!on(a)?'１秒に３回を目安に叩いて押そう':time>23?'円が縮んでいます。中央を守ろう':time<expiry&&taps>1?notice:'真ん中を１秒に３回くらい叩いて押そう';
  const active=fx&&time-fx.born<.94,waiting=performance.now()<freeze;
  const locked=!ready||close||waiting||!!ending||cinema;
  if(bt.disabled!==locked)bt.disabled=locked;
  bt.classList.toggle('lit',!locked);let statusText;
  if(active&&!ending&&waiting&&$('cut').classList.contains('bigMove')){actionText=(fx.a===a?'あなた':'相手')+'の必殺技　'+data[fx.i][5].split('・')[0];statusText=fx.missed?'技が届かなかった！':verbs[fx.i]}
  else statusText=ending?'勝負あり！':waiting?'合図が消えたら赤い所を叩こう':advice;
- writeLabel(bt,actionText);writeLabel($('event'),statusText)
+ const event=$('event');
+ event.dataset.state=waiting?'':wind?(braced&&wind-time<=.79?'go':'wait'):until>time?'hit':'';
+ if(!waiting&&!ending){
+  if(wind)statusText=cue();
+  else if(time<until)statusText=flash;
+  else if(taps&&a.tilt<65&&a.energy>=25&&!ready&&time<23&&time-a.last<.49)statusText=a.combo>=2?'少しゆっくり。１秒に３回が目安':'トン、トン、トンで３打目が強くなる';
+ }
+ writeLabel(bt,actionText);writeLabel(event,statusText)
 }
 function training(){
  practice=true;side=0;ai=3;picks=[0,4,1];other=[15,16,17];round=0;score=[0,0];log=[];begin()
@@ -876,7 +945,6 @@ function training(){
 function cut(title,sub,ms=780){
  freeze=performance.now()+ms;
  const el=$('cut');el.classList.remove('bigMove');
- if(title==='ぶつかった！'||title==='俵際！'||ending)zoom(ending&&ending.k>=0?actors[1-ending.k]:{x:(actors[0].x+actors[1].x)/2,y:(actors[0].y+actors[1].y)/2},ending?1.19:1.28,ms);
  el.style.setProperty('--portrait','url('+art[sub.startsWith('相手の必殺')?ai:side]+')');el.innerHTML='<strong>'+title+'</strong><span>'+sub+'</span>';el.hidden=false;
  el.animate([{opacity:0,transform:'translateX(-20%) skewY(-4deg)'},{opacity:1,transform:'skewY(-4deg)'}],{duration:120})
 }
@@ -897,23 +965,26 @@ function frame(now){
  if(winner!==null){if(freeze>now&&$('cut').classList.contains('bigMove'))pending=winner;else decision(winner);break}
  
 if(freeze>now)break;
- if(!edge&&actors.some(q=>len(q)>R*.8)){edge=true;cut('俵際！',len(actors[0])>R*.8?'自分がピンチ。中央へ戻ろう':'あとひと押し！ 赤い所を叩こう');break}
- if(!shrunk&&time>=40){shrunk=true;cut('土俵が縮む！','中央に近いほど有利');break}
+ if(!wind&&time>=until&&!edge&&actors.some(q=>len(q)>R*.8)){edge=true;cut('俵際！',len(actors[0])>R*.8?'自分がピンチ。中央へ戻ろう':'あとひと押し！ 赤い所を叩こう');break}
+ if(!wind&&time>=until&&!shrunk&&time>=23){shrunk=true;cut('土俵が縮む！','中央に近いほど有利');break}
  }
  paint();hud();raf=requestAnimationFrame(frame)
 }
 function idle(now){if(mode!=='home')return;time=now/1000;actors.forEach((a,i)=>a.jump=Math.max(0,Math.sin(time*4+i*2))**5);paint();raf=requestAnimationFrame(idle)}
 function pause(){if(cinema||mode!=='fight')return;mode='pause';cancelAnimationFrame(raf);
- modal.innerHTML=banner(side,'休止中')+`<p>${plays[picks[round]]}</p><p>必殺技　${data[picks[round]][5]}</p><p>赤い所の真ん中で前進。左を叩くと右へ、右なら左へ。指を離すと体力と傾きが回復します。</p><p>40秒から土俵が縮み、75秒で中央に近い方が勝ち。</p><button class="full blue" onclick="modal.close()">続ける</button><button class="full" onclick="mode='home';modal.close();home()">終了してタイトルへ</button>`;modal.showModal()}
+ modal.innerHTML=banner(side,'休止中')+`<p>${plays[picks[round]]}</p><p>必殺技　${data[picks[round]][5]}</p><p>赤い所の真ん中で相手を追います。左を叩くと右へ、右なら左へ。指を離すと体力と傾きが回復します。</p><p>１秒に３回のリズムで３打目が強くなります。突進の予告で指を離し、緑で中央を叩くと切り返せます。</p><p>23秒から土俵が縮み、46秒で中央に近い方が勝ち。</p><button class="full blue" onclick="modal.close()">続ける</button><button class="full" onclick="mode='home';modal.close();home()">終了してタイトルへ</button>`;modal.showModal()}
 modal.onclose=()=>{if(mode==='pause'){mode='fight';last=performance.now();raf=requestAnimationFrame(frame)}};
 document.onvisibilitychange=()=>{if(document.hidden)pause()};
+function recap(){
+ return `<div class="recap"><span>取組時間 <b>${Math.floor(time)}秒</b></span><span>強押し <b>${bursts}回</b></span>${practice?'':'<span>切り返し <b>'+counters+'回</b></span>'}</div>`
+}
 function finish(k){
  mode='end';
- if(practice){page(banner(0,'稽古場')+`<div class="result"><span class="seal">稽古終了</span><h2>${k===0?'お見事！':'もう一度挑戦しよう'}</h2><p>${taps}回叩きました。</p></div><div class="card">${fall>=0?'傾きがいっぱいになると転倒。連打の合間に指を離そう。':time>=40?'40秒から俵が縮みます。早めに中央へ。':'俵の外に出た力士の負け。左右を叩き分けて進む方向を調整しよう。'}</div><p>本番は相手も叩きます。必殺技は基本30秒で使えます。</p><button class="full red" onclick="practice=false;selectHouse()">三番勝負へ</button><button class="full" onclick="training()">もう一度稽古</button><button class="full" onclick="home()">タイトルへ</button>`);return}
+ if(practice){page(banner(0,'稽古場')+`<div class="result"><span class="seal">稽古終了</span><h2>${k===0?'お見事！':'もう一度挑戦しよう'}</h2><p>${taps}回叩きました。</p></div>${recap()}<div class="card">${fall>=0?'傾きがいっぱいになると転倒。連打の合間に指を離そう。':time>=23?'23秒から俵が縮みます。早めに中央へ。':'俵の外に出た力士の負け。左右を叩き分けて進む方向を調整しよう。'}</div><p>本番は相手も叩きます。必殺技は基本12秒で使えます。</p><button class="full red" onclick="practice=false;selectHouse()">三番勝負へ</button><button class="full" onclick="training()">もう一度稽古</button><button class="full" onclick="home()">タイトルへ</button>`);return}
  const tie=k===-1,loser=actors[1-k],pt=round===2?2:1;
  if(!tie){score[k]+=pt;const why=loser.tilt>=100?'転倒':len(loser)>=R?'押し出し':'中央判定';log.push(roles[round]+'　'+nameOf(actors[k].i)+'（'+(k?'相手':'自分')+'） '+why+'　＋'+pt);round++}
  const done=round===4||round===3&&score[0]!==score[1];
- page(banner(tie?5:(done?score[0]>score[1]:k===0)?side:ai,tie?'取り直し':houses[(done?score[0]>score[1]:k===0)?side:ai][0]+'部屋')+`<div class="result"><span class="seal">${tie?'同時決着':done?'団体戦 結果':'勝負あり'}</span><h2>${tie?'取り直し':done?(score[0]>score[1]?'あなたの優勝！':'相手の勝利'):k?'相手の白星':'あなたの白星'}</h2><strong>${score.join(' − ')}</strong><p>あなた　／　相手</p><p>${tie?'同時に決着したので同じ２人で再戦します。':done?'団体戦の最終得点です。':round===3?'同点！ 控えの１人ずつで決着をつけます。':round===2?'次の大将戦は２点。２対２なら代表戦です。':'次は２人目の中堅戦。勝つと１点です。'}</p></div>`+ (tie?'':`<p>${nameOf(loser.i)}が${fall>=0?'バランスを崩して転倒。傾きが大きいときは指を離そう。':len(loser)>=R?'俵の外へ出ました。':'時間切れの時点で中央から遠く、判定負け。'}</p>`)+log.map(t=>'<div class="card">'+t+'</div>').join('')+(done?`<button class="full red" onclick="choose(side)">同じ部屋でもう一度</button>`:`<button class="full red" onclick="${tie?'begin()':round===3?'draft()':'match()'}">${tie?'もう一番':round===3?'代表を選ぶ':roles[round]+'戦へ'}</button>`)+`<button class="full" onclick="home()">タイトルへ</button>`)
+ page(banner(tie?5:(done?score[0]>score[1]:k===0)?side:ai,tie?'取り直し':houses[(done?score[0]>score[1]:k===0)?side:ai][0]+'部屋')+`<div class="result"><span class="seal">${tie?'同時決着':done?'団体戦 結果':'勝負あり'}</span><h2>${tie?'取り直し':done?(score[0]>score[1]?'あなたの優勝！':'相手の勝利'):k?'相手の白星':'あなたの白星'}</h2><strong>${score.join(' − ')}</strong><p>あなた　／　相手</p><p>${tie?'同時に決着したので同じ２人で再戦します。':done?'団体戦の最終得点です。':round===3?'同点！ 控えの１人ずつで決着をつけます。':round===2?'次の大将戦は２点。２対２なら代表戦です。':'次は２人目の中堅戦。勝つと１点です。'}</p></div>${recap()}`+ (tie?'':`<p>${nameOf(loser.i)}が${fall>=0?'バランスを崩して転倒。傾きが大きいときは指を離そう。':len(loser)>=R?'俵の外へ出ました。':'時間切れの時点で中央から遠く、判定負け。'}</p>`)+log.map(t=>'<div class="card">'+t+'</div>').join('')+(done?`<button class="full red" onclick="choose(side)">同じ部屋でもう一度</button>`:`<button class="full red" onclick="${tie?'begin()':round===3?'draft()':'match()'}">${tie?'もう一番':round===3?'代表を選ぶ':roles[round]+'戦へ'}</button>`)+`<button class="full" onclick="home()">タイトルへ</button>`)
 }
 home();
 </script></html>
