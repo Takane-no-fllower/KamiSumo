@@ -1,0 +1,162 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>早歩き日和</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#102934;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:system-ui,sans-serif;color:#132f3c}
+main{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;container-type:inline-size;overflow:hidden;background:#ebdfbf}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+section{position:absolute;inset:0;display:flex;align-items:center;justify-content:end;flex-direction:column;padding:0 5% 6%;background:linear-gradient(#122f3e44,transparent 52%,#122f3e88)}
+article{width:100%;border:3px solid;border-radius:4cqw;padding:4cqw;background:#fff9e5;box-shadow:0 1.4cqw #142e3b;text-align:center;font-size:4cqw}
+h1{color:white;position:absolute;top:7%;font-size:13cqw;letter-spacing:-.05em;transform:rotate(-5deg);margin:0;text-shadow:0 1cqw #113544,0 2cqw #00776f;paint-order:stroke fill;-webkit-text-stroke:1.3cqw #12313e}
+small{display:block;text-align:center;font:bold 3.3cqw monospace;letter-spacing:.2em;text-shadow:none;-webkit-text-stroke:0;background:#143440;color:#fff6c6;padding:1.2cqw}
+p{line-height:1.65;margin:2cqw 0 3cqw;font-size:3.8cqw}button,a{font:900 4cqw system-ui;color:inherit;cursor:pointer}button{background:#ffcd47;border:2px solid #162e39;box-shadow:0 1cqw #162e39;border-radius:2cqw;padding:2.5cqw;width:100%;font-size:5cqw}a{display:inline-block;margin-top:4cqw}#pause{position:absolute;right:2%;top:1.4%;width:12%;font-size:3.5cqw;padding:2cqw;background:#fff8d9}[hidden]{display:none!important}
+.demo main{width:100vw;height:100dvh}.demo canvas{object-fit:cover;object-position:center 49%}.demo section{display:none}
+</style><main><canvas width="360" height="640"></canvas><button hidden id="pause">休止</button><section><h1>早歩き日和<small>2CHOME　／　CITY WALK</small></h1><article><b></b><p></p><button id="go"></button><a href="./">ゲーム選択に戻る</a></article></section></main>
+<script>
+const $=q=>document.querySelector(q),cv=$('canvas'),c=cv.getContext('2d'),panel=$('section'),pause=$('#pause'),demo=location.search.includes('demo')
+if(demo)document.body.className='demo'
+const ink='#173446',cream='#fff5d8',gold='#ffd448',mint='#007f76',red='#e35539',colors=['#437695','#bc6e68',mint,'#8574ae','#db8345','#608958']
+const box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function label(t,x,y,s,k=ink){c.fillStyle=k;c.font='900 '+s+'px system-ui';c.textAlign='center';c.fillText(t,x,y)}
+const pick=a=>a[Math.floor(Math.random()*a.length)],clamp=x=>Math.max(51,Math.min(309,x))
+let state='intro',best=0,people=[],notes=[],distance=0,clock=0,count=0,life=3,grace=0,next=0,row=0,target=180,drag=null,keys={},cause='',streak=0,record=0
+try{best=+localStorage.walkTop||0}catch{}
+const me={x:180,y:475,type:'me',color:gold,v:1}
+function street(){
+ box(0,0,360,640,'#e9dfca')
+ const d=distance|0
+ for(let j=-1;j<17;j++){
+ let y=j*42+d%42
+ box(0,y,360,2,'#cfc7b9')
+ for(let x=((Math.floor(d/42)-j)&1)*42;x<360;x+=84){box(x,y,2,42,'#d7cebd');box(x+4,y+3,76,2,'#f6edd7')}
+ }
+ for(let y=d%960-960;y<640;y+=960){
+ box(0,y,360,110,'#879699')
+ for(let i=0;i<6;i++)box(38+i*50,y+5,31,100,'#f9f4dd')
+ }
+ for(let side=0;side<2;side++){
+ c.save();if(side){c.translate(360,0);c.scale(-1,1)}
+ box(0,0,34,640,'#afaba0');box(32,0,3,640,cream)
+ for(let j=-2;j<5;j++){
+ let y=j*200+d%200+(side?88:0),n=(Math.floor(d/200)-j+side+60)%4,k=[red,mint,'#466999','#ce8844'][n]
+ box(0,y,28,147,ink);box(0,y+4,25,133,'#83bbc1');box(0,y+20,22,51,'#345369')
+ box(0,y+86,43,58,'#433a3830')
+ for(let a=0;a<5;a++){box(0,y+75+a*12,36,12,a%2?cream:k);box(28,y+75+a*12,8,12,'#58332630')}
+ box(9,y+5,28,62,ink);box(11,y+7,24,58,cream)
+ let word=['珈琲','花屋','書店','食堂'][n];c.save();c.translate(23,y+29);if(side)c.scale(-1,1);label(word[0],0,0,17,k);label(word[1],0,23,17,k);c.restore()
+ box(10,y+151,24,35,'#94674e');box(6,y+143,29,35,'#235749');box(0,y+148,40,21,'#327960');box(5,y+139,23,21,'#62a55f');box(8,y+142,10,6,'#add471')
+ }
+ c.restore()
+ }
+}
+function walker(p){
+ const {type:t,color:k,v}=p,hero=p===me,old=t==='old',face=v<0,cross=t==='cross',tour=t==='tour',step=v||cross?Math.sin(clock*(hero?17:old?6:11)+p.x*.024):0
+ c.save();c.translate(Math.round(p.x),Math.round(p.y))
+ box(-11,-4,26,6,'#34334640')
+ if(hero){box(-16,-2,32,4,ink);box(-14,-2,28,2,gold)}
+ if(cross&&p.dx<0)c.scale(-1,1)
+ for(let i of [-1,1]){
+ let a=i*step*4
+ box(i*5-4,-14+a,8,12,ink);box(i*5-4,-5+a,8,4,cream)
+ box(i*12-3,-23-a,6,12,ink);box(i*12-2,-22-a,4,9,k);box(i*12-2,-14-a,4,5,'#e4a47c')
+ }
+ c.translate(0,-Math.round(Math.abs(step)*2)+(old?4:0))
+ box(-11,-27,22,16,ink);box(-9,-26,18,13,k)
+ box(-8,-37,16,13,'#efaf83');box(-10,-39,20,10,old?'#aaa6a0':ink);box(-7,-42,14,4,old?'#f8ede2':ink)
+ if(face||cross){box(4,-31,2,3,ink);if(!cross)box(-6,-31,2,3,ink);else box(8,-29,3,4,'#efaf83')}
+ else box(-8,-32,16,6,old?'#c9c3bb':ink)
+ if(hero||tour){box(-11,-41,22,8,hero?red:cream);box(-14,-36,28,4,hero?'#ad3730':'#c49566');box(-8,-42,14,2,hero?'#ff9471':cream)}
+ if(hero||tour||t==='group'){box(-7,-25,14,14,ink);box(-5,-23,10,10,hero?red:'#986547');box(-4,-19,8,2,cream)}
+ if(old){box(13,-17,3,15,'#744c31');box(10,-17,6,3,'#744c31')}
+ if(tour&&p.stop<.9&&p.stop>-1.6){box(-13,-62,26,17,ink);box(-9,-64,8,3,ink);box(-5,-59,10,10,cream);box(-3,-57,6,6,mint);if(p.stop<=0)box(7,-60,4,4,gold)}
+ if(face||cross){label(face?'▼':p.dx?'▶':'',0,-46,12,'#aa402d')}
+ if(hero){box(-8,-56,16,4,ink);box(-5,-52,10,3,ink);box(-2,-49,4,3,ink)}
+ c.restore()
+}
+function add(type,x,y,v,dx=0){people.push({type,x,y,v,dx,stop:1.35,color:pick(colors)})}
+function scene(){
+ people=[];me.x=180;me.y=322
+ for(let [t,x,y,v] of [['old',86,267,30],['tour',238,233,54],['front',284,341,-52],['group',94,390,43],['group',128,390,43],['front',148,176,-55],['normal',212,438,60],['normal',64,110,55]])add(t,x,y,v)
+}
+function menu(title,body,action){
+ panel.hidden=false;pause.hidden=true;$('b').textContent=title;$('p').innerHTML=body;$('#go').textContent=action;drag=null;keys={}
+}
+scene();menu('赤い帽子のあなたは、自動で早歩き。','画面のどこでも、左右に指を滑らせて移動。<br>同じ向きの人を抜くと ＋1。接触3回で終了。<br>赤い矢印は対向・横断。カメラは急停止。<br>自己ベスト　'+best+'人','歩き出す　›')
+function start(){
+ if(state!=='paused'){
+ distance=clock=count=grace=row=streak=0;life=3;record=best;next=0;target=me.x=180;me.y=475;people=[];notes=[]
+ add('normal',180,249,54);add('old',83,104,24)
+ }
+ state='play';panel.hidden=true;pause.hidden=false
+}
+function rest(){if(state==='play'){state='paused';menu(count+'人抜き　／　'+Math.floor(distance/60)+' m','左右にドラッグ、またはキーボードの ← → で移動。<br>赤い帽子があなたです。','続ける')}}
+$('#go').onclick=start;pause.onclick=rest
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rest()})
+window.onblur=rest
+cv.onpointerdown=e=>{if(state==='play'&&!drag){cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}}}
+cv.onpointermove=e=>{if(drag&&e.pointerId===drag.id){target=clamp(target+(e.clientX-drag.x)*460/cv.clientWidth);drag.x=e.clientX}}
+cv.onlostpointercapture=()=>drag=null
+onkeydown=e=>{keys[e.key]=true;if(e.key==='Escape')rest()}
+onkeyup=e=>keys[e.key]=false
+function spawn(speed,level){
+ let x=pick([65,111,157,203,249,295]),kind=row<5?['front','tour','group','cross','old'][row]:pick(['old','normal','tour','front','group','cross','normal','group'])
+ row++
+ if(kind==='group'){
+ let size=level>.4?4:3,first=pick([60,180-(size-1)*18,300-(size-1)*36])
+ for(let i=0;i<size;i++)add(kind,first+i*36,-5,48)
+ }else if(kind==='cross'){
+ let dir=Math.random()<.5?1:-1
+ add(kind,dir>0?38:322,52,0,dir*(56+level*22))
+ }else add(kind,x,-5,kind==='front'?-68:kind==='old'?23:kind==='tour'?67:58)
+ next=1.35-.59*level+(kind==='group'?.4:0)
+}
+function update(dt){
+ let level=Math.min(1,clock/100),speed=154+level*70
+ clock+=dt;distance+=speed*dt;grace-=dt;next-=dt
+ if(next<=0)spawn(speed,level)
+ target=clamp(target+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*285*dt)
+ me.x+=Math.sign(target-me.x)*Math.min(Math.abs(target-me.x),dt*415)
+ for(let p of people){
+ if(p.type==='tour'){p.stop-=dt;p.v=p.stop<0&&p.stop>-1.6?0:67}
+ p.y+=(speed-p.v)*dt;p.x+=p.dx*dt
+ if(p.done)continue
+ let x=Math.abs(p.x-me.x),y=p.y-me.y
+ if(x<21&&Math.abs(y)<19){
+ p.done=true
+ if(grace>0)continue
+ life--;grace=1.65;streak=0
+ cause=({cross:'横断中の人に接触。赤い矢印の先を空けよう。',front:'対向者に接触。赤い▼は早めに避けよう。',group:'大学生の列に接触。広く空いた側へ回ろう。',tour:'観光客に接触。カメラが出たら急停止に注意。',old:'ゆっくり歩く人に接触。少し早めに横へ。'})[p.type]||'前の人に接触。横にずれてから追い抜こう。'
+ notes.push({x:180,t:1,msg:'接触！　残り '+life+' 回',bad:true})
+ if(!life){state='end';menu((count>record?'新記録！ ':'')+count+'人抜き　'+Math.floor(distance/60)+' m',cause+'<br>自己ベスト　'+best+'人','もう一度歩く');return}
+ }else if(y>20){
+ p.done=true
+ if(p.type!=='cross'&&p.type!=='front'){
+ count++;streak++;if(count>best){best=count;try{localStorage.walkTop=best}catch{}}
+ notes.push({x:p.x,t:.75,msg:streak%10===0?streak+'人連続！':'+1'})
+ }
+ }
+ }
+ people=people.filter(p=>p.y<700&&p.x>25&&p.x<335)
+ notes=notes.filter(n=>(n.t-=dt)>0)
+}
+function draw(){
+ street()
+ for(let p of [...people,me].sort((a,b)=>a.y-b.y)){
+ if(p===me&&grace>0)c.globalAlpha=.5+.4*Math.sin(clock*22)
+ walker(p);c.globalAlpha=1
+ }
+ if(state==='intro')return
+ box(0,0,360,55,ink);box(0,54,360,3,gold)
+ label(count+'人抜き',58,35,21,gold);label(Math.floor(distance/60)+' m',155,34,17,cream)
+ label('♥'.repeat(life)+'♡'.repeat(3-life),251,35,20,'#ff927e')
+ box(0,580,360,60,ink)
+ label(clock<6?'‹　指を左右に滑らせて移動　›': '連続 '+streak+'人　　／　　自己ベスト '+best+'人',180,616,16,cream)
+ for(let n of notes){let w=n.msg.length>2?135:38,x=Math.max(w/2,Math.min(360-w/2,n.x)),y=375+40*n.t;box(x-w/2,y-19,w,26,n.bad?red:mint);label(n.msg,x,y,16,'white')}
+}
+let last=0
+function loop(now){
+ let dt=Math.min(.06,(now-last)/1000);last=now
+ if(state==='play'){while(dt>0&&state==='play'){update(Math.min(dt,.015));dt-=.015}draw()}
+ requestAnimationFrame(loop)
+}
+draw();if(!demo)requestAnimationFrame(loop)
+</script></html>
