@@ -90,8 +90,12 @@ function start(){
 }
 function rest(){if(state==='play'){state='paused';menu(count+'人抜き　／　'+Math.floor(distance/60)+' m','左右にドラッグ、またはキーボードの ← → で移動。<br>赤い帽子があなたです。','続ける')}}
 $('#go').onclick=start;pause.onclick=rest
-document.addEventListener('visibilitychange',()=>{if(document.hidden)rest()})
-window.onblur=rest
+// In-app browsers may blur while the street is still visible.
+window.onblur=()=>{keys={}}
+document.addEventListener('visibilitychange',()=>{
+ drag=null;keys={};last=performance.now()
+ if(document.hidden)target=me.x
+})
 cv.onpointerdown=e=>{if(state==='play'&&!drag){cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}}}
 cv.onpointermove=e=>{if(drag&&e.pointerId===drag.id){target=clamp(target+(e.clientX-drag.x)*460/cv.clientWidth);drag.x=e.clientX}}
 cv.onlostpointercapture=()=>drag=null
@@ -155,7 +159,7 @@ function draw(){
 let last=0
 function loop(now){
  let dt=Math.min(.06,(now-last)/1000);last=now
- if(state==='play'){while(dt>0&&state==='play'){update(Math.min(dt,.015));dt-=.015}draw()}
+ if(!document.hidden&&state==='play'){while(dt>0&&state==='play'){update(Math.min(dt,.015));dt-=.015}draw()}
  requestAnimationFrame(loop)
 }
 draw();if(!demo)requestAnimationFrame(loop)
