@@ -49,8 +49,10 @@ function street(){
  }
 }
 function walker(p){
- const {type:t,color:k,v}=p,hero=p===me,old=t==='old',face=v<0,cross=t==='cross',tour=t==='tour',step=v||cross?Math.sin(clock*(hero?17:old?6:11)+p.x*.024):0
+ const {type:t,color:k,v}=p,hero=p===me,old=t==='old',face=v<0,cross=t==='cross',tour=t==='tour',step=(!hero&&(active(2)||p.bow))?0:v||cross?Math.sin(clock*(hero?17:old?6:11)+p.x*.024):0
  c.save();c.translate(Math.round(p.x),Math.round(p.y))
+ if(hero&&active(0))c.scale(.45,1)
+ if(!hero&&p.bow){c.scale(p.x<180?1:-1,1);c.rotate(.88)}
  box(-11,-4,26,6,'#34334640')
  if(hero){box(-16,-2,32,4,ink);box(-14,-2,28,2,gold)}
  if(cross&&p.dx<0)c.scale(-1,1)
@@ -79,6 +81,7 @@ function walker(p){
  if(p.bag){box(14,-15,3,8,ink);box(10,-10,12,13,ink);box(12,-9,8,10,'#e69a46')}
  if(t==='rear'){box(-11,-58,22,16,'#ae2a26');label('▲',0,-45,13,cream)}
  if(face||cross){label(face?'▼':p.slant?(p.slant>0?'↘':'↗'):p.dx?'▶':'',0,-46,12,'#aa402d')}
+ if(hero&&active(4)){box(-11,-45,22,12,ink);box(-6,-54,12,10,ink);label('◆',0,-35,12,gold)}
  if(hero){box(-8,-56,16,4,ink);box(-5,-52,10,3,ink);box(-2,-49,4,3,ink)}
  c.restore()
 }
@@ -89,8 +92,83 @@ function scene(){
 }
 let run,furthest=0
 try{furthest=+localStorage.walkMeters||0}catch{}
+const arts=[
+ [100,1,6,'体を細める','細身','肩をすぼめて狭い隙間へ','#116c68'],
+ [300,2,4,'ちょっとすみません','すみません','周りの人が道を空ける','#ae4b28'],
+ [500,4,6,'時を止める','時止め','自分だけが動ける。隙間を抜けよう','#414291'],
+ [700,4,5,'お先に失礼','お先に','加速して人混みをすり抜ける','#8c3063'],
+ [1000,5,9,'大名行列','大名行列','両脇に控えよ。お殿様のお通りだ','#77351b']
+]
+const active=i=>run?.art===i
+function cast(i){
+ const a=arts[i]
+ if(!a||state!=='play'||run.alert||run.art>=0)return
+ if(best<a[0])return flashTrip(a[3]+'　自己ベスト'+a[0]+'人で解放',6)
+ if(run.marks<a[1])return flashTrip('あと印'+(a[1]-run.marks)+'個で「'+a[3]+'」',6)
+ run.marks-=a[1];run.art=i;run.left=a[2];run.intro=1.35;run.pose=clock
+ if(i===1||i===4)grace=Math.max(grace,.52)
+}
+function techniqueUI(){
+ if(best<100)return
+ box(0,580,360,60,ink)
+ arts.forEach(([need,cost,sec,name,short,desc,color],i)=>{
+  const x=i*72,locked=best<need,ok=!locked&&run.marks>=cost
+  box(x+1,582,70,56,active(i)?gold:ok?color:'#304450')
+  label(short,x+36,604,12,active(i)?ink:ok?cream:'#ced6da')
+  label(locked?need+'人':active(i)?Math.ceil(run.left)+'秒':'印 ×'+cost,x+36,627,14,active(i)?ink:ok?gold:'#ced6da')
+ })
+ if(run.art<0)return
+ const [,,sec,name,,desc,color]=arts[run.art]
+ box(0,575,360*run.left/sec,4,gold)
+ if(run.intro>0){
+  const t=1.35-run.intro
+  c.save();c.translate(-360*Math.max(0,1-t*6)**3,0)
+  box(0,198,360,118,ink);box(0,202,360,110,color)
+  for(let i=0;i<10;i++)box((i*67+300*t)%400-40,206+i*11,40,2,'#ffffff33')
+  label(['〉〉　細　〈〈','「　失礼！　」','◷　STOP　◷','≫　早足　≫','◆　御成り　◆'][run.art],180,227,16,gold)
+  label(name,180,266,30,cream);label(desc+'　'+sec+'秒',180,297,14,cream)
+  c.restore()
+ }
+}
+function artFloor(){
+ if(active(0)){
+  for(let s of [-1,1])label(s<0?'›':'‹',me.x+s*(16+4*Math.sin(clock*9)),466,25,mint)
+ }else if(active(1)){
+  for(let i=0;i<3;i++){c.beginPath();c.arc(me.x,456,20+((clock*85+i*45)%135),3.4,6.02);c.lineWidth=3;c.strokeStyle='#bd552780';c.stroke()}
+ }else if(active(2)){
+  box(0,0,360,580,'#374da84a')
+  c.save();c.translate(180,305);c.strokeStyle='#fffde4bb';c.lineWidth=4;c.beginPath();c.arc(0,0,104,0,Math.PI*2);c.stroke()
+  for(let i=0;i<12;i++){box(-2,-100,4,12,cream);c.rotate(Math.PI/6)}
+  box(-2,-80,4,82,cream);c.rotate(2);box(-3,-54,6,56,cream);c.restore()
+ }else if(active(3)){
+  for(let i=0;i<14;i++)box(me.x+((i*47)%105)-52,130+(clock*850+i*37)%390,2,44,'#fffbdaac')
+  for(let j=3;j>0;j--){c.save();c.globalAlpha=.22;c.translate(0,j*17);walker(me);c.restore()}
+ }else if(active(4)){
+  box(74,0,212,580,'#a62231db')
+  for(let x of [77,279])box(x,0,4,580,gold)
+  for(let j=0;j<8;j++)label('◆',180,(distance+j*80)%640,19,'#f3be6280')
+ }
+}
+function advance(p,dt,speed){
+ if(active(2)){p.y+=speed*dt;if(p.type==='rear'&&p.y>580)p.done=true;return}
+ if(active(4)){
+  const side=p.x<180?49:311
+  p.x+=Math.sign(side-p.x)*Math.min(Math.abs(side-p.x),dt*450)
+  p.y+=speed*dt
+  if(p.type==='rear')p.done=true
+  p.bow=Math.abs(p.x-side)<6
+  return
+ }
+ if(p.bow){p.bow=false;p.home=p.x}
+ move(p,dt,speed)
+ if(active(1)&&Math.abs(p.y-me.y)<210&&Math.abs(p.x-me.x)<60){
+  const side=me.x<98?1:me.x>262?-1:p.x<me.x?-1:1
+  p.x=clamp(p.x+side*dt*340)
+ }
+}
+
 function resetTrip(){
- run={zone:-1,job:-1,won:0,progress:0,marks:0,guard:false,near:0,combo:0,token:null,next:240,
+ run={art:-1,earned:0,zone:-1,job:-1,won:0,progress:0,marks:0,guard:false,near:0,combo:0,token:null,next:240,
       message:'',until:0,priority:0,burst:0,previous:furthest}
 }
 function flashTrip(msg,rank=1){
@@ -99,8 +177,7 @@ function flashTrip(msg,rank=1){
 }
 function award(){
  run.marks++
- if(run.marks<3)return 'スタンプ '+run.marks+' / 3'
- run.marks=0
+ if(++run.earned%3)return '印 ＋1　所持 '+run.marks+'個'
  if(life<3){life++;return 'ハートが１つ回復！'}
  if(!run.guard){run.guard=true;return 'お守り獲得！ 接触を１回防ぐ'}
  grace=Math.max(grace,5);return 'お守り発動！ ５秒間無敵'
@@ -181,10 +258,10 @@ function tripUI(){
  const n=distance%block,remaining=Math.ceil((block-n)/60)
  let job=run.progress>=run.goal?'達成済み':(['追い抜き','すれすれ回避','２秒で３人抜き'][run.job]+' '+run.progress+'/'+run.goal)
  box(0,54,360,25,ink)
- label('印 '+('●'.repeat(run.marks)+'○'.repeat(3-run.marks))+(run.guard?'　守':''),57,71,13,gold)
+ label('印 '+('×'+run.marks)+(run.guard?'　守':''),57,71,13,gold)
  label(job,203,71,13,cream);label('残り'+remaining+'m',318,71,13,cream)
- let tip=clock<run.until?run.message:run.active?events[run.event]:clock<4?'左右にスライドして人を避けよう':clock<9?'金の「印」を３つ集めて回復！':''
- if(tip){box(0,608,360,32,ink);label(tip,180,628,14,clock<run.until?gold:cream)}
+ let tip=clock<run.until?run.message:run.active?events[run.event]:clock<4?'左右にスライドして人を避けよう':clock<9?'印は技に使える。３個拾うごとに回復！':''
+ if(tip){const y=best>=100?107:608;box(0,y,360,32,ink);label(tip,180,y+20,14,clock<run.until?gold:cream)}
  let r=clock-run.burst+.48
  if(r<.48)for(let a=0;a<8;a++)box(me.x+Math.cos(a*.785)*(20+r*48),me.y-21+Math.sin(a*.785)*(20+r*48),4,4,gold)
 }
@@ -196,7 +273,7 @@ function recap(){
 function menu(title,body,action){
  panel.hidden=false;pause.hidden=true;$('b').textContent=title;$('p').innerHTML=body;$('#go').textContent=action;drag=null;keys={}
 }
-scene();menu('赤い帽子のあなたは、自動で早歩き。','画面のどこでも、左右に指を滑らせて移動。<br>同じ向きの人を抜くと＋1。ハートは３つ。<br>道の金の「印」を拾おう。お題達成でも＋１。<br>３つで回復。満タンなら接触を１回防ぐ。<br>最高 '+best+'人　最長 '+furthest+' m','歩き出す　›')
+scene();menu('急いでる。別に、遅刻じゃないけど。','赤い帽子があなた。左右にスライドで移動。<br>同じ向きの人を抜くと＋1。ハートは３つ。<br>道の金の「印」を拾おう。お題達成でも＋１。<br>３つで回復。満タンなら接触を１回防ぐ。<br>最高 '+best+'人　最長 '+furthest+' m','歩き出す　›')
 function start(){
  if(state!=='paused'){
  resetTrip();lastZone=-1;distance=clock=count=grace=row=streak=0;life=3;record=best;next=0;target=me.x=180;me.y=475;people=[];
@@ -204,7 +281,7 @@ function start(){
  }
  state='play';panel.hidden=true;pause.hidden=false
 }
-function rest(){if(state==='play'){state='paused';menu(count+'人抜き　／　'+Math.floor(distance/60)+' m','左右にドラッグ、またはキーボードの ← → で移動。<br>赤い矢印は進行方向、カメラは急停止。<br>上のお題は40mごとに交代。達成で印を１つ獲得。<br>印３つで回復。満タンなら接触を１回防ぎます。','続ける')}}
+function rest(){if(state==='play'){state='paused';menu(count+'人抜き　／　'+Math.floor(distance/60)+' m','左右にドラッグ、またはキーボードの ← → で移動。<br>赤い矢印は進行方向、カメラは急停止。<br>上のお題は40mごとに交代。達成で印を１つ獲得。<br>印３つごとに回復。満タンならお守り。<br>技は自己ベストで解放。下の技名をタップ。<br>'+arts.map(([n,c,t,name,,desc])=>(best>=n?'解放済':n+'人')+'　'+name+'　印'+c+'・'+t+'秒').join('<br>'),'続ける')}}
 $('#go').onclick=start;pause.onclick=rest
 // In-app browsers may blur while the street is still visible.
 window.onblur=()=>{keys={}}
@@ -212,10 +289,11 @@ document.addEventListener('visibilitychange',()=>{
  drag=null;keys={};last=performance.now()
  if(document.hidden)target=me.x
 })
-cv.onpointerdown=e=>{if(state==='play'&&!drag){cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}}}
+cv.onpointerdown=e=>{if(state==='play'&&!drag){cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:e.clientX,button:best>=100&&(e.clientY-cv.getBoundingClientRect().top)*640/cv.clientHeight>=580&&!run.alert&&run.art<0}}}
 cv.onpointermove=e=>{if(drag&&e.pointerId===drag.id){target=clamp(target+(e.clientX-drag.x)*460/cv.clientWidth);drag.x=e.clientX}}
+cv.onpointerup=e=>{if(drag?.id===e.pointerId&&drag.button&&Math.hypot(e.clientX-drag.start,e.clientY-drag.y)<9)cast(Math.floor(5*(drag.start-cv.getBoundingClientRect().left)/cv.clientWidth))}
 cv.onlostpointercapture=()=>drag=null
-onkeydown=e=>{keys[e.key]=true;if(e.key==='Escape')rest()}
+onkeydown=e=>{keys[e.key]=true;if(!e.repeat&&/^[1-5]$/.test(e.key))cast(+e.key-1);if(e.key==='Escape')rest()}
 onkeyup=e=>keys[e.key]=false
 let lastZone=-1
 const block=2400
@@ -272,7 +350,7 @@ const bosses=[
  {start:800*60,end:880*60,name:'東京駅 新幹線乗り場',color:'#115495',hint:'カメラが出たら急停止。横に余裕を！'}
 ]
 const bossAt=(d,lead=0)=>bosses.find(b=>d>=b.start-lead&&d<b.end)
-const duration=2.5
+const duration=5
 function warning(){
  const {boss:b,time:t}=run.alert
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -280,9 +358,9 @@ function warning(){
  c.save()
  c.globalAlpha=p*.68;box(0,0,360,640,'#04131f')
  c.globalAlpha=p
- c.translate(motion?Math.sign(t-1.25)*360*(1-p)**3:0,0)
- box(0,196,360,225,'#101e29')
- for(const y of [196,407]){
+ c.translate(motion?Math.sign(t-duration/2)*360*(1-p)**3:0,0)
+ box(0,196,360,282,'#101e29')
+ for(const y of [196,464]){
  box(0,y,360,14,gold)
  for(let x=-48+(motion?t*62%32:0);x<390;x+=32){
  c.beginPath();c.moveTo(x,y);c.lineTo(x+16,y);c.lineTo(x+6,y+14);c.lineTo(x-10,y+14);c.fillStyle='#101e29';c.fill()
@@ -292,8 +370,10 @@ function warning(){
  box(0,261,360,84,b.color)
  label('BOSS 0'+(bosses.indexOf(b)+1)+'    /    '+b.start/60+' m  —  '+b.end/60+' m',180,285,15,cream)
  label(b.name,180,326,30,'#fff')
- label(b.hint,180,374,16,cream)
- box(30,391,300,4,'#435160');box(30,391,Math.floor(300*t/duration),4,gold)
+ const lines=b===bosses[0]?['ここは梅田。急いでるのは、あんただけやない。','右から左から、せっかち同士が早足で交差する。','みんな、自分の行きたい方へまっしぐらや。']:['発車まであと３分。急ぐ出張客の目の前で、','「あれ、何番線？」と旅行客がぴたり。','急ぐ人ほど、足を止めた人が見えていない。']
+ lines.forEach((v,i)=>label(v,180,369+i*21,14,cream))
+ label(b.hint,180,439,15,gold)
+ box(30,450,300,4,'#435160');box(30,450,Math.floor(300*t/duration),4,gold)
  c.restore()
 }
 
@@ -355,10 +435,10 @@ function stationWave(jr){
  next=.53+Math.random()*.16
  }else{
  const side=(s,y,v,dy)=>add('cross',s>0?32:328,y,0,s*v,{fromGate:true,slant:dy})
- side(sign,46,65+Math.random()*52,phase%2?46:-36)
- if(phase!==3)side(-sign,-35,72+Math.random()*40,phase%2?-39:55)
+ side(sign,46,82+Math.random()*52,phase%2?46:-36)
+ if(phase!==3)side(-sign,-35,88+Math.random()*40,phase%2?-39:55)
  add('normal',lane(pick([0,2,4])),0,61)
- add('front',lane(pick([1,3,5])),-14,-78,0,{bias:sign*39})
+ add('front',lane(pick([1,3,5])),-14,-106,0,{bias:sign*39})
  if(phase===1||phase===4)add('rear',lane(pick([0,1,2,3,4,5])),594,320,0,{fromGate:true})
  next=.79+Math.random()*.16
  }
@@ -450,8 +530,11 @@ function update(dt){
   if(run.alert.time>=duration){run.alert=null;grace=Math.max(grace,.85)}
   return
  }
+ if(run.intro>0){run.intro-=dt;return}
+ if(run.art>=0&&(run.left-=dt)<=0){run.art=-1;grace=Math.max(grace,.55)}
  const before=distance
  let level=1-Math.exp(-distance/13700),speed=162+level*97
+ if(active(3))speed*=1.6
  clock+=dt;distance+=speed*dt;grace-=dt;next-=dt
  for(const boss of bosses){
   if(before<boss.start-300&&distance>=boss.start-300)run.alert={boss,time:0}
@@ -467,11 +550,11 @@ function update(dt){
  me.x+=Math.sign(target-me.x)*Math.min(Math.abs(target-me.x),dt*415)
  collect()
  for(let p of people){
- move(p,dt,speed)
+ advance(p,dt,speed)
  if(p.done)continue
  let x=Math.abs(p.x-me.x),y=p.y-me.y
  if(x>=21&&x<=32&&Math.abs(y)<12&&grace<=0)p.close=true
- if(x<21&&Math.abs(y)<19){
+ if(!active(3)&&!active(4)&&x<(active(0)?13:21)&&Math.abs(y)<19){
  p.done=true
  if(grace>0)continue
  if(run.guard){run.guard=false;grace=1.65;flashTrip('お守りで接触を防いだ！',4);continue}
@@ -488,7 +571,7 @@ function update(dt){
  mission(0)
  run.passes=(run.passes||[]).filter(t=>clock-t<=2);run.passes.push(clock)
  if(run.passes.length>=3){mission(2);run.passes=[]}
- if(count>best){best=count;try{localStorage.walkTop=best}catch{}}
+ if(count>best){const unlock=arts.find(a=>a[0]===count);if(unlock)flashTrip('技解放！ '+unlock[3]+'　印'+unlock[1]+'個',8);best=count;try{localStorage.walkTop=best}catch{}}
  if(streak%10===0)flashTrip(streak+'人連続！',2)
  }
  }
@@ -498,17 +581,21 @@ function update(dt){
 function draw(){
  if(!bosses.some(b=>distance>=b.start+165&&distance<b.end-475)){street();district()}
  concourse(false)
- concourse(true);pavement()
+ concourse(true);if(state!=='intro')artFloor();pavement()
  for(let p of [...people,me].sort((a,b)=>a.y-b.y)){
  if(p===me&&grace>0)c.globalAlpha=.76+.21*Math.sin(clock*22)
  walker(p);c.globalAlpha=1
  }
  if(state==='intro')return
  box(0,0,360,55,ink);box(0,54,360,3,gold)
- label(count+'人抜き',58,35,21,gold);label(Math.floor(distance/60)+' m',155,34,17,cream)
+ label(count+'人抜き',58,35,count>=1000?17:21,gold);label(Math.floor(distance/60)+' m',155,34,17,cream)
  label('♥'.repeat(life)+'♡'.repeat(3-life),251,35,20,'#ff927e')
+ c.save()
+ if(best>=100)c.translate(0,-501)
  signs()
+ c.restore()
  tripUI()
+ techniqueUI()
  if(run.alert)warning()
 }
 let last=0
