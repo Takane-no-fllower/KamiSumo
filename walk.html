@@ -73,7 +73,9 @@ function walker(p){
  if(old){box(13,-17,3,15,'#744c31');box(10,-17,6,3,'#744c31')}
  if(tour&&p.stop<.9&&p.stop>-1.6){box(-13,-62,26,17,ink);box(-9,-64,8,3,ink);box(-5,-59,10,10,cream);box(-3,-57,6,6,mint);if(p.stop<=0)box(7,-60,4,4,gold)}
  if(p.type==='shop'&&p.age>.15&&Math.abs(p.goal-p.x)>9)label(p.goal<p.x?'◀':'▶',0,-46,13,'#aa402d')
- if(face||cross){label(face?'▼':p.dx?'▶':'',0,-46,12,'#aa402d')}
+ if(p.bag){box(14,-15,3,8,ink);box(10,-10,12,13,ink);box(12,-9,8,10,'#e69a46')}
+ if(t==='rear'){box(-11,-58,22,16,'#ae2a26');label('▲',0,-45,13,cream)}
+ if(face||cross){label(face?'▼':p.slant?(p.slant>0?'↘':'↗'):p.dx?'▶':'',0,-46,12,'#aa402d')}
  if(hero){box(-8,-56,16,4,ink);box(-5,-52,10,3,ink);box(-2,-49,4,3,ink)}
  c.restore()
 }
@@ -156,7 +158,76 @@ function district(){
  c.restore()
  }
 }
+const umeda=500*60,tokyo=800*60
+function concourse(jr){
+ const end=distance+475-(jr?tokyo:umeda)
+ if(end<=0)return
+ c.save();c.beginPath();c.rect(0,0,360,end);c.clip()
+ const trim=jr?'#125ba0':'#741c39',line=jr?'#9acbdc':'#dba967',tile=jr?'#dce5e8':'#ecdfc6'
+ box(0,0,360,640,tile)
+ for(let y=end%48-48;y<640;y+=48){
+ box(0,y,360,1,'#24344633')
+ for(let x=36;x<=324;x+=48){
+ box(x,y,1,48,'#24344633')
+ if(jr)box(x+3,y+2,42,2,'#ffffff80')
+ else {box(x-3,y-3,7,7,'#b79675');box(x+6,y+6,35,3,'#fff6e288')}
+ }
+ }
+ for(let x of [0,326]){
+ box(x,0,34,640,trim)
+ const strip=x?302:42
+ box(strip,0,16,640,jr?'#eabc48':'#c6a784')
+ for(let i=2;i<16;i+=5)box(strip+i,0,2,640,jr?'#ffe57f':'#f9e7be')
+ for(let y=end%300-300;y<640;y+=300){
+ if(jr){
+ box(x,y,34,188,'#fafbf9');box(x+3,y,4,188,line);box(x+8,y,4,188,trim)
+ for(let i=0;i<3;i++){box(x+16,y+10+i*35,14,24,ink);box(x+18,y+12+i*35,10,7,line)}
+ box(x+14,y+119,18,51,'#c4d2da');box(x+18,y+124,10,22,ink)
+ }else{
+ for(let i=0;i<3;i++){let a=y+i*62;box(x,a,34,57,'#39182a');box(x+3,a+3,28,51,trim);box(x+5,a+5,24,27,'#90afaf');box(x+16,a+5,2,26,ink);box(x+5,a+38,24,3,line)}
+ }
+ box(x,y+188,34,112,ink);box(x,y+188,34,4,line)
+ let word=jr?(x?'のりば':'新幹線'):(x?'中央口':'梅田駅')
+ for(let i=0;i<3;i++)label(word[i],x+17,y+216+i*19,16,cream)
+ label(x?'→':'←',x+17,y+286,20,gold)
+ }
+ }
+ box(34,end-5,292,5,trim)
+ c.restore()
+}
+function bossSign(){
+ const jr=distance>=tokyo-600,mark=jr?tokyo:umeda,soon=distance<mark
+ box(0,580,360,60,jr?'#103d68':'#54152f')
+ box(0,580,360,3,gold)
+ label((soon?'まもなく':jr?'BOSS 02':'BOSS 01')+'　'+(jr?'東京駅 新幹線乗り場':'阪急梅田コンコース'),180,605,16,gold)
+ label(jr?'カメラが出たら急停止。横に余裕を！':'左右の人波と、後ろからの赤い▲に注意',180,627,14,cream)
+}
+function stationWave(jr){
+ const phase=row++%6,sign=Math.random()<.5?1:-1
+ const lane=i=>sign>0?57+i*49:303-i*49
+ if(jr){
+ // A party checks the departure board. Its companions stop at different times.
+ const width=phase===2||phase===5?4:3
+ let first=Math.floor(Math.random()*(7-width))
+ for(let i=0;i<width;i++){
+ const x=lane(first+i)+Math.random()*16-8,tour=i===0||Math.random()<.68
+ add(tour?'tour':'normal',x,-6-i*17,65,0,{bag:tour,stop:.74+Math.random()*.97,pace:52+Math.random()*40,drift:sign*(i%2?13:-13)})
+ }
+ if(phase%2===0)add('front',lane(first?0:5),-55,-73)
+ next=.53+Math.random()*.16
+ }else{
+ const side=(s,y,v,dy)=>add('cross',s>0?32:328,y,0,s*v,{fromGate:true,slant:dy})
+ side(sign,46,65+Math.random()*52,phase%2?46:-36)
+ if(phase!==3)side(-sign,-35,72+Math.random()*40,phase%2?-39:55)
+ add('normal',lane(pick([0,2,4])),0,61)
+ add('front',lane(pick([1,3,5])),-14,-78,0,{bias:sign*39})
+ if(phase===1||phase===4)add('rear',lane(pick([0,1,2,3,4,5])),594,320,0,{fromGate:true})
+ next=.79+Math.random()*.16
+ }
+}
+
 function signs(){
+ if(distance>=umeda-600)return bossSign()
  let n=Math.floor(distance/block),z=n%5,left=block-distance%block
  const upcoming=left<430,place=areas[upcoming?(z+1)%5:z]
  box(0,580,360,60,ink)
@@ -164,6 +235,7 @@ function signs(){
  label(clock<6?'‹　指を左右に滑らせて移動　›':upcoming||distance%block<820?place[1]:'連続 '+streak+'人　 ／　自己ベスト '+best+'人',180,627,14,cream)
 }
 function spawn(speed,level){
+ if(distance>=umeda)return stationWave(distance>=tokyo)
  const z=area(0),dir=Math.random()<.5?1:-1,edge=dir>0?51:309,x=pick([66,111,157,203,249,294])
  const sets=[
  ['shop','old','tour','normal','group','front','phone','cross'],
@@ -207,21 +279,22 @@ function spawn(speed,level){
 }
 function move(p,dt,speed){
  p.age+=dt
- let desired=0
- if(p.type==='tour'){p.stop-=dt;p.v=p.stop<0&&p.stop>-1.6?0:67}
+ if(p.type==='rear'){p.y-=98*dt;return}
+ let desired=p.bias?Math.sin(p.age*1.5)*p.bias:0
+ if(p.type==='tour'){p.stop-=dt;p.v=p.stop<0&&p.stop>-1.6?0:(p.pace||67);if(p.bag)desired=p.drift*Math.min(1,p.age)}
  if(p.type==='cross'){
- if(p.y>72)p.x+=p.dx*dt
+ if(p.y>72){p.x+=p.dx*dt;p.y+=(p.slant||0)*dt}
  if(p.turn&&Math.abs(p.x-(p.dx>0?32:328))>=p.turn){p.type='front';p.v=-61;p.dx=0}
  }else{
  if(p.type==='group')desired=p.spread*6*Math.sin(Math.min(1.57,p.age*.79))
  if(p.type==='shop'&&p.age>.62){desired=p.goal-p.home;p.v=Math.abs(p.goal-p.x)<6?0:36}
  if(p.type==='phone'){desired=p.side*36*Math.sin(p.age*1.6);p.v=33+15*Math.cos(3*p.age)}
  if(p.type==='rush')desired=(p.goal-p.home)*Math.min(1,Math.max(0,(p.age-.28)*1.45),Math.max(0,(3.22-p.age)*1.6))
- if(p.type==='normal'||p.type==='front')desired=9*Math.sin(p.age*1.6+p.home)
+ if(p.type==='normal'||p.type==='front')desired+=9*Math.sin(p.age*1.6+p.home)
  let vx=Math.max(-83,Math.min(83,(desired+p.home-p.x)*4))
  let v=p.v
  for(const q of people){
- if(p===q||q.type==='cross')continue
+ if(p===q||q.type==='cross'||q.type==='rear')continue
  const dy=(p.y-q.y)*(v<0?-1:1),dx=p.x-q.x
  if(dy<=0||dy>85||Math.abs(dx)>29)continue
  if(v>0&&q.v>=0&&q.v<v&&dy<55&&Math.abs(dx)<23)v=Math.min(v,q.v+Math.max(0,dy-31)*1.4)
@@ -234,6 +307,7 @@ function move(p,dt,speed){
 function update(dt){
  let level=1-Math.exp(-distance/13700),speed=162+level*97
  clock+=dt;distance+=speed*dt;grace-=dt;next-=dt
+ if((distance>=umeda&&distance-speed*dt<umeda)||(distance>=tokyo&&distance-speed*dt<tokyo)){row=0;next=0}
  if(next<=0)spawn(speed,level)
  target=clamp(target+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*285*dt)
  me.x+=Math.sign(target-me.x)*Math.min(Math.abs(target-me.x),dt*415)
@@ -245,10 +319,10 @@ function update(dt){
  p.done=true
  if(grace>0)continue
  life--;grace=1.65;streak=0
- cause=({queue:'屋台の列に接触。最後尾の外側を通ろう。',shop:'店に向かう人に接触。背中側から抜こう。',phone:'歩きスマホの人に接触。少し広めに避けよう。',rush:'追い越す人に接触。元の進路に戻る動きに注意。',cross:'横断中の人に接触。赤い矢印の先を空けよう。',front:'対向者に接触。赤い▼は早めに避けよう。',group:'大学生の列に接触。広く空いた側へ回ろう。',tour:'観光客に接触。カメラが出たら急停止に注意。',old:'ゆっくり歩く人に接触。少し早めに横へ。'})[p.type]||'前の人に接触。横にずれてから追い抜こう。'
+ cause=({rear:'後ろから急ぐ人に接触。赤い▲の進路を空けよう。',queue:'屋台の列に接触。最後尾の外側を通ろう。',shop:'店に向かう人に接触。背中側から抜こう。',phone:'歩きスマホの人に接触。少し広めに避けよう。',rush:'追い越す人に接触。元の進路に戻る動きに注意。',cross:'横断中の人に接触。赤い矢印の先を空けよう。',front:'対向者に接触。赤い▼は早めに避けよう。',group:'大学生の列に接触。広く空いた側へ回ろう。',tour:'観光客に接触。カメラが出たら急停止に注意。',old:'ゆっくり歩く人に接触。少し早めに横へ。'})[p.type]||'前の人に接触。横にずれてから追い抜こう。'
  notes.push({x:180,t:1,msg:'接触！　残り '+life+' 回',bad:true})
  if(!life){state='end';menu((count>record?'新記録！ ':'')+count+'人抜き　'+Math.floor(distance/60)+' m',cause+'<br>自己ベスト　'+best+'人','もう一度歩く');return}
- }else if(y>20){
+ }else if(p.type==='rear'?y< -20:y>20){
  p.done=true
  if(!p.fromGate&&p.type!=='front'&&p.type!=='queue'){
  count++;streak++;if(count>best){best=count;try{localStorage.walkTop=best}catch{}}
@@ -256,11 +330,13 @@ function update(dt){
  }
  }
  }
- people=people.filter(p=>p.y<700&&p.x>25&&p.x<335)
+ people=people.filter(p=>(p.type!=='rear'||p.y>0)&&p.y<700&&p.x>25&&p.x<335)
  notes=notes.filter(n=>(n.t-=dt)>0)
 }
 function draw(){
- street();district()
+ if(distance<umeda+165){street();district()}
+ if(distance<tokyo+165)concourse(false)
+ concourse(true)
  for(let p of [...people,me].sort((a,b)=>a.y-b.y)){
  if(p===me&&grace>0)c.globalAlpha=.5+.4*Math.sin(clock*22)
  walker(p);c.globalAlpha=1
@@ -270,7 +346,7 @@ function draw(){
  label(count+'人抜き',58,35,21,gold);label(Math.floor(distance/60)+' m',155,34,17,cream)
  label('♥'.repeat(life)+'♡'.repeat(3-life),251,35,20,'#ff927e')
  signs()
- for(let n of notes){let w=n.msg.length>2?135:38,x=Math.max(w/2,Math.min(360-w/2,n.x)),y=375+40*n.t;box(x-w/2,y-19,w,26,n.bad?red:mint);label(n.msg,x,y,16,'white')}
+ for(let n of notes){if(distance>=umeda&&n.msg==='+1')continue;let w=n.msg.length>2?135:38,x=Math.max(w/2,Math.min(360-w/2,n.x)),y=(distance>=umeda?514:375)+40*n.t;box(x-w/2,y-19,w,26,n.bad?red:mint);label(n.msg,x,y,16,'white')}
 }
 let last=0
 function loop(now){
