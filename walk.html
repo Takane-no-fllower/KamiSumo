@@ -116,11 +116,11 @@ function tripStep(){
  if(n!==run.zone){
  run.zone=n;run.job=n?pick([0,1,2].filter(j=>j!==run.job)):0
  run.goal=[n?8:5,3,2][run.job];run.progress=0;run.passes=[]
- const options=m>=800?[2,4]:m>=500?[1,3]:n%5===1?[2,3]:[0,1,2]
+ const options=bossAt(distance)===bosses[1]?[2,4]:bossAt(distance)?[1,3]:n%5===1?[2,3]:[0,1,2]
  run.event=pick(options.filter(v=>v!==run.event));run.wave=0
  }
  const local=distance%block
- run.active=local>=570&&local<1260&&!(m>=489&&m<506)
+ run.active=local>=570&&local<1260&&(!bossAt(distance,600)||!!bossAt(distance))
  if(distance>=run.next){
  run.next=distance+pick([810,930,1050])
  let choices=[65,120,180,240,295].filter(x=>Math.abs(x-(run.last||180))>=50)
@@ -147,12 +147,12 @@ function wave(){
  case 1:
  add('rear',x+44*d*(i%5),592,320,0,{fromGate:true,runner:true})
  add('normal',pick([80,180,280]),-10,45)
- if(distance>=umeda)add('cross',d>0?32:328,40,0,d*88,{fromGate:true})
+ if(bossAt(distance))add('cross',d>0?32:328,40,0,d*88,{fromGate:true})
  next=.87;break
  case 2:
  for(let a=0;a<4;a++)add('party',x+d*(40+((i%2)*80)),-a*52,53,0,{turn:d,flag:a===0,bag:true})
  add('front',x+d*221,-20,-70)
- next=distance>=tokyo?.92:1.27;break
+ next=bossAt(distance)===bosses[1]?.92:1.27;break
  case 3:
  for(let a of [-1,1])add('cross',a>0?32:328,40-a*26,0,a*pick([66,98,133]),{slant:a*45,fromGate:true})
  add('front',pick([65,295]),0,-84)
@@ -267,11 +267,40 @@ function district(){
  c.restore()
  }
 }
-const umeda=500*60,tokyo=800*60
+const bosses=[
+ {start:500*60,end:560*60,name:'阪急梅田コンコース',color:'#741c39',hint:'左右の人波と、後ろからの赤い▲に注意'},
+ {start:800*60,end:880*60,name:'東京駅 新幹線乗り場',color:'#115495',hint:'カメラが出たら急停止。横に余裕を！'}
+]
+const bossAt=(d,lead=0)=>bosses.find(b=>d>=b.start-lead&&d<b.end)
+const duration=2.5
+function warning(){
+ const {boss:b,time:t}=run.alert
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const p=Math.min(1,t/.27,(duration-t)/.27)
+ c.save()
+ c.globalAlpha=p*.68;box(0,0,360,640,'#04131f')
+ c.globalAlpha=p
+ c.translate(motion?Math.sign(t-1.25)*360*(1-p)**3:0,0)
+ box(0,196,360,225,'#101e29')
+ for(const y of [196,407]){
+ box(0,y,360,14,gold)
+ for(let x=-48+(motion?t*62%32:0);x<390;x+=32){
+ c.beginPath();c.moveTo(x,y);c.lineTo(x+16,y);c.lineTo(x+6,y+14);c.lineTo(x-10,y+14);c.fillStyle='#101e29';c.fill()
+ }
+ }
+ label('⚠  W A R N I N G  ⚠',180,246,25,gold)
+ box(0,261,360,84,b.color)
+ label('BOSS 0'+(bosses.indexOf(b)+1)+'    /    '+b.start/60+' m  —  '+b.end/60+' m',180,285,15,cream)
+ label(b.name,180,326,30,'#fff')
+ label(b.hint,180,374,16,cream)
+ box(30,391,300,4,'#435160');box(30,391,Math.floor(300*t/duration),4,gold)
+ c.restore()
+}
+
 function concourse(jr){
- const end=distance+475-(jr?tokyo:umeda)
- if(end<=0)return
- c.save();c.beginPath();c.rect(0,0,360,end);c.clip()
+ const b=bosses[+jr],end=distance+475-b.start,top=distance+475-b.end
+ if(end<=0||top>=640)return
+ c.save();c.beginPath();c.rect(0,top,360,end-top);c.clip()
  const trim=jr?'#125ba0':'#741c39',line=jr?'#9acbdc':'#dba967',tile=jr?'#dce5e8':'#ecdfc6'
  box(0,0,360,640,tile)
  for(let y=end%48-48;y<640;y+=48){
@@ -304,12 +333,12 @@ function concourse(jr){
  box(34,end-5,292,5,trim)
  c.restore()
 }
-function bossSign(){
- const jr=distance>=tokyo-600,mark=jr?tokyo:umeda,soon=distance<mark
- box(0,580,360,60,jr?'#103d68':'#54152f')
+function bossSign(b){
+ const soon=distance<b.start
+ box(0,580,360,60,b.color)
  box(0,580,360,3,gold)
- label((soon?'まもなく':jr?'BOSS 02':'BOSS 01')+'　'+(jr?'東京駅 新幹線乗り場':'阪急梅田コンコース'),180,605,16,gold)
- label(jr?'カメラが出たら急停止。横に余裕を！':'左右の人波と、後ろからの赤い▲に注意',180,627,14,cream)
+ label(b.name+'　'+(soon?'まもなく':'あと'+Math.ceil((b.end-distance)/60)+'m'),180,605,16,gold)
+ label(b.hint,180,627,14,cream)
 }
 function stationWave(jr){
  const phase=row++%6,sign=Math.random()<.5?1:-1
@@ -336,7 +365,7 @@ function stationWave(jr){
 }
 
 function signs(){
- if(distance>=umeda-600)return bossSign()
+ const b=bossAt(distance,600);if(b)return bossSign(b)
  let n=Math.floor(distance/block),z=n%5,left=block-distance%block
  const upcoming=left<430,place=areas[upcoming?(z+1)%5:z]
  box(0,580,360,60,ink)
@@ -345,7 +374,7 @@ function signs(){
 }
 function spawn(speed,level){
  if(wave())return
- if(distance>=umeda)return stationWave(distance>=tokyo)
+ const b=bossAt(distance);if(b)return stationWave(b===bosses[1])
  const z=area(0),dir=Math.random()<.5?1:-1,edge=dir>0?51:309,x=pick([66,111,157,203,249,294])
  const sets=[
  ['shop','old','tour','normal','group','front','phone','cross'],
@@ -416,9 +445,22 @@ function move(p,dt,speed){
  p.y+=speed*dt
 }
 function update(dt){
+ if(run.alert){
+  run.alert.time+=dt
+  if(run.alert.time>=duration){run.alert=null;grace=Math.max(grace,.85)}
+  return
+ }
+ const before=distance
  let level=1-Math.exp(-distance/13700),speed=162+level*97
  clock+=dt;distance+=speed*dt;grace-=dt;next-=dt
- if((distance>=umeda&&distance-speed*dt<umeda)||(distance>=tokyo&&distance-speed*dt<tokyo)){row=0;next=0}
+ for(const boss of bosses){
+  if(before<boss.start-300&&distance>=boss.start-300)run.alert={boss,time:0}
+  if(before<boss.start&&distance>=boss.start){row=0;next=0}
+  if(before<boss.end&&distance>=boss.end){
+   lastZone=-1;next=.45;grace=Math.max(grace,1.2)
+   flashTrip(boss.name+'　突破！',5)
+  }
+ }
  tripStep()
  if(next<=0)spawn(speed,level)
  target=clamp(target+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*285*dt)
@@ -454,8 +496,8 @@ function update(dt){
  people=people.filter(p=>(p.type!=='rear'||p.y>0)&&p.y<700&&p.x>25&&p.x<335)
 }
 function draw(){
- if(distance<umeda+165){street();district()}
- if(distance<tokyo+165)concourse(false)
+ if(!bosses.some(b=>distance>=b.start+165&&distance<b.end-475)){street();district()}
+ concourse(false)
  concourse(true);pavement()
  for(let p of [...people,me].sort((a,b)=>a.y-b.y)){
  if(p===me&&grace>0)c.globalAlpha=.76+.21*Math.sin(clock*22)
@@ -467,6 +509,7 @@ function draw(){
  label('♥'.repeat(life)+'♡'.repeat(3-life),251,35,20,'#ff927e')
  signs()
  tripUI()
+ if(run.alert)warning()
 }
 let last=0
 function loop(now){
